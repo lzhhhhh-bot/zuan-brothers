@@ -58,7 +58,9 @@ const heroes=[
   {name:"特里",kind:"战机扫场 / 挠挠爆点",hp:88,speed:139,attack:22,rate:1.25,crit:.10,pickup:82,color:C.gold,
     flavor:"祖安独裁者、造战机的博士。见到美女腿上的蚊子包就想挠。",branches:["编队","扫射宽度","折返"]},
   {name:"米骚瑞",kind:"双锋 / 风切",hp:105,speed:145,attack:26,rate:1.54,crit:.12,pickup:86,color:C.purple,
-    flavor:"来祖安游玩的老钱公子，衣着讲究，跟街坊照样聊得来。",branches:["扇面","纵深","节拍"]}
+    flavor:"来祖安游玩的老钱公子，衣着讲究，跟街坊照样聊得来。",branches:["扇面","纵深","节拍"]},
+  {name:"张哥",kind:"安全套弹 / 女伴支援",hp:97,speed:148,attack:24,rate:1.58,crit:.09,pickup:91,color:C.blue,
+    flavor:"张哥最爱和女人上床。约会归约会，安全套他自带。",branches:["多带几枚","弹回再打","散场爆泡"]}
 ];
 const ordinary=[
   {name:"冲锋兵",hp:37,speed:61,damage:15,r:11,color:C.rose},
@@ -101,6 +103,10 @@ const specialties=[
     [["开襟礼","横斩扇面增至 94°"],["并肩酒会","横斩扇面增至 110°"],["满席开场","横斩扇面增至 126°"]],
     [["长廊行剑","风切多穿透 1 名敌人"],["穿堂风","风切多穿透 2 名敌人"],["一线贯街","风切多穿透 3 名敌人"]],
     [["合拍","双锋改成交替横斩和风切"],["加拍","风切同时放出一条斜向副锋"],["双重奏","风切两侧各放出一条斜向副锋"]]
+  ],[
+    [["备一对","每次打出 2 枚安全套弹"],["多备一枚","每次打出 3 枚安全套弹"],["口袋装满","每次打出 4 枚安全套弹"]],
+    [["弹性十足","命中后最多弹向另一名敌人 1 次"],["回头再约","一枚安全套弹最多反弹 2 次"],["满街回弹","一枚安全套弹最多反弹 3 次"]],
+    [["散场余兴","被安全套弹套住的敌人倒下时会爆泡"],["余兴加场","爆泡半径增至 34px"],["扫兴退散","爆泡半径增至 42px"]]
   ]
 ];
 const trainingNames=[
@@ -109,7 +115,8 @@ const trainingNames=[
   ["花瓣磨刃","电机提频","加固外壳","巡游滑步","徽芯过载","广角搜寻"],
   ["双黄土蛋","连单出餐","保温护垫","轻装送单","破壳爆点","扩容餐箱"],
   ["机翼切削","提前放飞","防护飞行服","跑道急行","高压点火","塔台搜索"],
-  ["磨锋","练拍","加厚内衬","轻快步","看准来路","整理行囊"]
+  ["磨锋","练拍","加厚内衬","轻快步","看准来路","整理行囊"],
+  ["拉紧橡圈","拆包熟手","养足精神","赶下一场","找准落点","外套深袋"]
 ];
 const sidearms=[
   [["回帖", "直线打出贯穿文字。", "打出去的文字折返，再穿一次。"],
@@ -123,7 +130,9 @@ const sidearms=[
   [["独裁通告","划一道临时跑道，命令附近的杂兵挤到线上。","跑道结束时清除沿线敌弹。"],
     ["挠挠蚊子包","自动给附近敌人挠出红印。红印短暂蓄积后爆开，伤及周围。","爆开的红印会传给另外两个敌人，各自再炸一次。"]],
   [["蓝绸束光","束光穿过敌人，短暂缚住普通敌人。","束光首次命中时，向左右各迸出一束散光。"],
-    ["街角礼匣","在附近放下礼匣，敌人靠近会引爆并喷出一扇近距散弹。","礼匣爆开后，再朝另一侧喷出散弹。"]]
+    ["街角礼匣","在附近放下礼匣，敌人靠近会引爆并喷出一扇近距散弹。","礼匣爆开后，再朝另一侧喷出散弹。"]],
+  [["阿岚·床头备用","阿岚在前方放下一枚充气安全套。敌人踩中时爆开，把近敌推走。","气囊爆开后留下短暂的橡胶圈，绊慢附近杂兵。"],
+    ["小乔·安全措施","小乔撑开随行护膜，挡住一发普通敌弹。","护膜可挡两发，并把挡下的弹反射回去。"]]
 ];
 const links=[
   [["回帖爆楼","折返文字撞上被点名的敌人，会提前引爆标记。"],
@@ -137,7 +146,9 @@ const links=[
   [["准许提前起爆","战机扫过红印时立刻引爆，并在红印两侧放飞僚机。"],
     ["全城挠令","独裁通告会在跑道队列里留下红印，逼敌群挤在一起连炸。"]],
   [["灯开即响","束光扫过礼匣时提前引爆，有机会在敌人贴身前打出散射。"],
-    ["压轴回礼","礼匣爆开会向正对的敌人送出一束长风切，贯穿整列。"]]
+    ["压轴回礼","礼匣爆开会向正对的敌人送出一束长风切，贯穿整列。"]],
+  [["双重保护","小乔每次挡弹，都会引爆附近已布好的一个气囊。"],
+    ["约会后半场","阿岚的气囊爆开时，沿着小乔护送的方向打出三枚安全套弹。"]]
 ];
 const devices=[
   {name:"磁力吊钩",color:C.blue,x:91,y:252},
@@ -388,6 +399,29 @@ const heroArt=[sprite(g=>{
   box(g,C.paper,12,18,1,5);box(g,C.paper,21,18,1,5);box(g,C.gold,16,22,2,2);
   box(g,C.cream,7,24,2,2);box(g,C.cream,24,24,2,2);
   box(g,C.steel,10,28,4,3);box(g,C.steel,18,28,4,3);
+}),sprite(g=>{
+  poly(g,C.ink,[[7,10],[8,5],[12,2],[21,2],[25,5],[25,13],[21,16],[24,17],[27,22],[27,27],[24,28],[23,32],[17,32],[16,28],[15,32],[9,32],[9,27],[5,26],[5,21],[9,17],[10,15]]);
+  poly(g,C.steel,[[8,9],[9,6],[13,3],[20,3],[24,6],[23,11],[18,10],[14,11],[10,13],[8,12]]);
+  poly(g,C.ink,[[9,8],[12,5],[18,4],[23,6],[23,8],[19,7],[15,8],[10,11]]);
+  poly(g,C.cream,[[10,11],[13,11],[17,9],[22,9],[23,11],[22,14],[19,16],[14,16],[10,14]]);
+  box(g,C.ink,11,12,2,1);box(g,C.ink,17,11,3,1);box(g,C.rust,14,14,3,1);
+  poly(g,C.tile,[[9,18],[13,16],[20,16],[24,19],[25,25],[22,27],[9,27],[7,25],[7,21]]);
+  poly(g,C.steel,[[9,19],[13,17],[14,21],[13,25],[9,26],[8,23]]);
+  poly(g,C.blue,[[13,16],[16,17],[21,16],[18,20],[16,22],[14,19]]);
+  box(g,C.cream,6,24,3,2);box(g,C.cream,24,24,2,2);
+  box(g,C.steel,11,28,3,2);box(g,C.steel,18,28,4,2);
+  box(g,C.paper,20,21,2,1);
+})];
+const datePartners=[sprite(g=>{
+  poly(g,C.ink,[[8,13],[9,5],[16,2],[22,4],[25,11],[23,18],[26,24],[24,29],[9,29],[6,24],[9,17]]);
+  box(g,C.rust,10,7,13,9);box(g,C.cream,12,9,9,7);box(g,C.ink,14,11,2,1);box(g,C.ink,19,11,2,1);
+  poly(g,C.rose,[[10,19],[14,17],[20,17],[23,20],[23,26],[10,26]]);
+  box(g,C.gold,11,17,2,4);box(g,C.steel,11,27,4,3);box(g,C.steel,19,27,4,3);
+}),sprite(g=>{
+  poly(g,C.ink,[[7,9],[10,4],[15,2],[22,4],[25,9],[24,15],[21,17],[25,21],[25,28],[8,28],[7,22],[11,17],[9,15]]);
+  box(g,C.deep,10,6,13,7);box(g,C.cream,11,10,11,6);box(g,C.ink,13,11,3,2);box(g,C.ink,18,11,3,2);
+  poly(g,C.blue,[[10,20],[14,17],[19,17],[23,20],[23,26],[10,26]]);
+  box(g,C.paper,15,18,3,3);box(g,C.steel,11,27,4,3);box(g,C.steel,19,27,4,3);
 })];
 function drawHero(p){
   if(p.ride){drawRide(p);return;}
@@ -612,6 +646,14 @@ function fire(p,e){
         if(Math.abs(Math.atan2(Math.sin(bearing),Math.cos(bearing)))<=half)strike(foe,power,p.x,p.y,47);
       }
       addEffect({type:"slash",x:p.x,y:p.y,angle,half,r:108,t:.24,max:.24,color:beat===0?C.purple:C.blue});
+    }
+  }else if(game.hero===6){
+    if(distance(p,e)>178)return false;
+    const count=1+(p.branch===0?master:0),crit=Math.random()<p.crit;
+    for(let i=0;i<count;i++){
+      const bearing=angle+(i-(count-1)*.5)*.18;
+      shoot(p,bearing,326,p.attack*(crit?1.75:1)/Math.sqrt(count),
+        {type:"wrap",crit,life:.56,r:6,bounces:p.branch===1?master:0,popRank:p.branch===2?master:0});
     }
   }
   sound("shot");return true;
@@ -855,6 +897,17 @@ function releaseTools(p,dt){
         zone("gift",at,38,3.2,p.attack*.85);
         Object.assign(game.zones[game.zones.length-1],{angle:bearing,armAt:game.elapsed+.30,echo:rank===2});
       }
+    }else if(game.hero===6){
+      p.toolTimers[i]=i===0?5.2:7.4;
+      if(i===0){
+        const span=clamp(distance(p,target)*.64,32,85);
+        const at={x:clamp(p.x+Math.cos(bearing)*span,16,W-16),y:clamp(p.y+Math.sin(bearing)*span,83,H-27)};
+        zone("dateTrap",at,47,3.4,p.attack*1.15);
+        Object.assign(game.zones.at(-1),{angle:bearing,armAt:game.elapsed+.37,advanced:rank===2});
+      }else{
+        zone("dateGuard",p,31,3.2,p.attack*.70);
+        Object.assign(game.zones.at(-1),{blocks:rank,advanced:rank===2});
+      }
     }else if(i===0){
       zone(rank===2?"crust":"spill",target,44,2.3,p.attack*.18);
       addEffect({type:"shock",x:target.x,y:target.y,r:44,t:.27,max:.27,color:C.gold});
@@ -904,6 +957,19 @@ function advanceFeedback(dt){
   for(let i=game.zones.length-1;i>=0;i--){
     const z=game.zones[i];z.t-=dt;z.step-=dt;
     if(z.type==="runway")runOrder(z,dt);
+    if(z.type==="dateGuard"){z.x=game.player.x;z.y=game.player.y;}
+    if(z.type==="dateTrap"&&(z.t<=0||(game.elapsed>=z.armAt&&game.enemies.some(e=>e.hp>0&&!e.locked&&distance(e,z)<e.r+18)))){
+      pulse(z,z.r,z.power,C.purple,124);
+      if(game.player.link===1){
+        const guard=game.zones.find(area=>area.type==="dateGuard");
+        const angle=guard?Math.atan2(z.y-guard.y,z.x-guard.x):z.angle;
+        for(const spread of [-.29,0,.29])shoot(z,angle+spread,289,z.power*.50,{type:"wrap",life:.40,r:5});
+      }
+      if(z.advanced){z.type="dateRing";z.t=1.45;}else{game.zones.splice(i,1);continue;}
+    }
+    if(z.type==="dateRing")for(const e of game.enemies){
+      if(e.bossId<0&&e.hp>0&&distance(z,e)<z.r)e.slowUntil=Math.max(e.slowUntil||0,game.elapsed+.20);
+    }
     if(z.type==="gift"&&(z.t<=0||(game.elapsed>=z.armAt&&game.enemies.some(e=>e.hp>0&&distance(e,z)<e.r+15)))){
       blastGift(z);game.zones.splice(i,1);continue;
     }
@@ -1285,6 +1351,19 @@ function bulletAction(dt,p,icons){
       for(const z of game.zones)if(z.type==="gift"&&distance(b,z)<12)z.t=0;
     }
     if(b.type==="hostile"){
+      const guard=!b.bossShot&&game.zones.find(z=>z.type==="dateGuard"&&z.blocks>0&&distance(z,b)<z.r+b.r);
+      if(guard){
+        guard.blocks--;if(!guard.blocks)guard.t=0;
+        burst(b.x,b.y,C.blue,6);
+        if(p.link===0){
+          const trap=game.zones.find(z=>z.type==="dateTrap"&&distance(z,guard)<130);
+          if(trap)trap.t=0;
+        }
+        if(guard.advanced){
+          Object.assign(b,{type:"reflect",vx:-b.vx,vy:-b.vy,life:.7,damage:guard.power,pierce:0,hit:[]});
+        }else game.bullets.splice(i,1);
+        continue;
+      }
       if(icons.some(icon=>distance(icon,b)<13)){
         if(p.tools[1])p.charge=Math.min(6,p.charge+1);
         chip(b.x,b.y,-b.vx*.36,-b.vy*.36,C.blue,.18,3);game.bullets.splice(i,1);continue;
@@ -1307,6 +1386,17 @@ function bulletAction(dt,p,icons){
           const angle=Math.atan2(b.vy,b.vx);
           for(const side of [-1,1])shoot(e,angle+side*Math.PI*.5,280,b.damage*.62,
             {type:"swordwind",life:.27,pierce:1,hit:[e.id]});
+        }
+      }
+      if(b.type==="wrap"){
+        if(e.bossId<0){
+          e.slowUntil=Math.max(e.slowUntil||0,game.elapsed+.48);
+          if(b.popRank){e.wrapUntil=game.elapsed+1.15;e.wrapPop=b.popRank;}
+        }
+        if(b.bounces){
+          const target=game.enemies.find(foe=>foe!==e&&foe.hp>0&&!b.hit.includes(foe.id)&&distance(e,foe)<92);
+          if(target)shoot(e,Math.atan2(target.y-e.y,target.x-e.x),312,b.damage*.72,
+            {type:"wrap",life:.34,r:5,bounces:b.bounces-1,hit:[...b.hit,e.id]});
         }
       }
       if(b.ricochet){
@@ -1335,6 +1425,7 @@ function sweepEnemies(){
     if(game.combo===4||game.combo===8||e.bossId>=0){game.hitKick=.10;sound("chain");}
     popMark(e);
     popItch(e);
+    if(e.wrapUntil>game.elapsed)pulse(e,18+8*e.wrapPop,game.player.attack*.50,C.purple,85);
     if(e.bossId===4&&!e.splitChild&&!e.fragmentsReleased){
       splitBoss(e);
     }else if(e.kind===3&&e.bossId<0){
@@ -1428,10 +1519,11 @@ function loot(dt){
   }
 }
 function milestoneOffers(p){
-  const coreBranches=[[0,1],[2],[0],[2],[0,2],[1,2]][game.hero];
+  const coreBranches=[[0,1],[2],[0],[2],[0,2],[1,2],[0,1,2]][game.hero];
   const branches=coreBranches.filter(i=>p.branch<0||p.branch===i);
   const offers=[];
-  if(p.branchLevel<3&&branches.length&&(game.hero!==3||p.branchLevel===0)){
+  const numericOnly=p.branchLevel>0&&(game.hero===3||(game.hero===6&&p.branch===2));
+  if(p.branchLevel<3&&branches.length&&!numericOnly){
     const branch=branches.length===1?branches[0]:shuffled(branches)[0];
     const [name,text]=specialties[game.hero][branch][p.branchLevel];
     offers.push({id:"core",name,text,apply:()=>{p.branch=branch;p.branchLevel++;}});
@@ -1717,6 +1809,12 @@ function drawBullets(hostile=false){
       box(ctx,C.blue,b.x-5,b.y-5,10,10);box(ctx,C.paper,b.x-2,b.y-2,4,4);
     }else if(b.type==="plane"){
       drawPlane(b);
+    }else if(b.type==="wrap"){
+      ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y));ctx.rotate(Math.atan2(b.vy,b.vx));
+      poly(ctx,C.ink,[[-7,-5],[2,-5],[7,-2],[7,2],[2,5],[-7,5]]);
+      poly(ctx,C.paper,[[-4,-3],[2,-3],[5,-1],[5,1],[2,3],[-4,3]]);
+      box(ctx,b.crit?C.gold:C.purple,-6,-4,3,8);
+      box(ctx,C.blue,0,-2,3,1);ctx.restore();
     }else if(b.type==="ribbon"||b.type==="swordwind"||b.type==="drone"){
       const tint=b.type==="ribbon"?C.blue:b.type==="drone"?C.lime:C.purple;
       line(ctx,tint,b.x-b.vx*.060,b.y-b.vy*.060,b.x,b.y,b.type==="ribbon"?6:4);
@@ -1762,6 +1860,14 @@ function drawEffects(){
     }
   }
 }
+function drawDatePartner(index,x,y){
+  disk(ctx,C.ink,x,y+7,9);
+  ctx.drawImage(datePartners[index],Math.round(x-14),Math.round(y-18),28,28);
+  ctx.save();ctx.font="bold 10px system-ui,sans-serif";ctx.textAlign="center";ctx.lineWidth=3;
+  ctx.strokeStyle=C.ink;ctx.fillStyle=index===0?C.rose:C.blue;
+  const name=index===0?"阿岚":"小乔";
+  ctx.strokeText(name,x,y-20);ctx.fillText(name,x,y-20);ctx.restore();
+}
 function drawZones(){
   for(const z of game.zones){
     if(z.type==="runway"){
@@ -1785,6 +1891,25 @@ function drawZones(){
     }else if(z.type==="fog"){
       ctx.save();ctx.globalAlpha=.21*Math.min(1,z.t*2);
       disk(ctx,C.steel,z.x,z.y,z.r);disk(ctx,C.blue,z.x+13,z.y-8,z.r*.48);ctx.restore();
+    }else if(z.type==="dateTrap"||z.type==="dateRing"||z.type==="dateGuard"){
+      const tint=z.type==="dateGuard"?C.blue:C.purple;
+      ctx.save();
+      ctx.globalAlpha=z.type==="dateGuard"?.17:.30;
+      disk(ctx,tint,z.x,z.y,z.r);
+      ctx.globalAlpha=.82;ctx.strokeStyle=tint;ctx.lineWidth=2;
+      if(z.type!=="dateGuard")ctx.setLineDash([4,5]);
+      ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.stroke();ctx.restore();
+      if(z.type==="dateTrap"){
+        disk(ctx,C.ink,z.x,z.y,13);disk(ctx,C.purple,z.x,z.y,11);disk(ctx,C.paper,z.x-3,z.y-4,3);
+        box(ctx,C.paper,z.x-3,z.y+8,6,3);
+        drawDatePartner(0,clamp(z.x+19*Math.sign(z.x-game.player.x||1),16,W-16),z.y-12);
+      }
+      if(z.type==="dateGuard"){
+        const trap=game.zones.find(area=>area.type==="dateTrap");
+        const side=trap?Math.sign(z.x-trap.x||-1):-Math.sign(game.player.face.x||1);
+        drawDatePartner(1,clamp(z.x+23*side,16,W-16),z.y+18);
+        for(let i=0;i<z.blocks;i++)box(ctx,C.paper,z.x-4+i*8,z.y-27,5,3);
+      }
     }else{
       ctx.save();ctx.globalAlpha=.36;ctx.strokeStyle=z.type==="aftershock"?C.gold:C.purple;ctx.lineWidth=2;
       ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.stroke();ctx.restore();
