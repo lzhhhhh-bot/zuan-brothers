@@ -1487,65 +1487,64 @@ function clearWave(){
   const bonus=9+game.wave*2+(p.gear.has("voucher")?7:0);game.coins+=bonus;game.earned+=bonus;
   offerUpgrade(openShop);
 }
-function branchOffer(index){
-  const p=game.player,level=p.branchLevel+1;
+function branchOffer(p,index){
+  const level=p.branchLevel+1;
   const [name,effect]=specialties[game.hero][index][level-1];
-  const wave=level===1?1:level===2?3:5;
-  return {id:"specialty",name,text:`${heroes[game.hero].branches[index]} ${level}/3 · ${effect}${game.wave<wave?" · 第 "+wave+" 关后开放":""}`,
-    price:14+level*9,locked:game.wave<wave,apply:player=>{player.branch=index;player.branchLevel=level;}};
+  return {id:"specialty",name,text:`${heroes[game.hero].branches[index]} ${level}/3 · ${effect}`,
+    price:14+level*9,apply:player=>{player.branch=index;player.branchLevel=level;}};
 }
 function roleShop(p){
   const offers=sidearms[game.hero].flatMap(([name,initial,advanced],index)=>{
     const rank=p.tools[index];
     if(rank>=2)return [];
-    const wave=rank?4:2;
     return [{id:"role-"+index,name:name+(rank?" · 进阶":" · 新武器"),
-      text:`${rank?advanced:initial}${game.wave<wave?" 第 "+wave+" 关后开放。":""}`,
-      price:rank?42:29,locked:game.wave<wave,apply:player=>{player.tools[index]++;}}];
+      text:rank?advanced:initial,price:rank?42:29,apply:player=>{player.tools[index]++;}}];
   });
-  if(p.link<0){
-    const ready=game.wave>=5&&p.tools.every(Boolean)&&p.tools.includes(2);
+  if(p.link<0&&p.tools.every(Boolean)&&p.tools.includes(2)){
     for(const [index,[name,description]] of links[game.hero].entries()){
-      offers.push({id:"role-link",name:name+" · 联动",
-        text:ready?description:"第 5 关后，两件副武器齐备且一件进阶才开放。",
-        price:49,locked:!ready,apply:player=>{player.link=index;}});
+      offers.push({id:"role-link",name:name+" · 联动",text:description,
+        price:49,apply:player=>{player.link=index;}});
     }
   }
   return offers;
 }
 function sharedShop(p){
-  return sharedSkills.map((skill,i)=>{
-    const rank=p.shared[i],wave=rank?4:2;
-    return {id:skill.id,name:skill.name+(rank===2?" · 已满级":rank===1?" · 进阶":""),
-      text:`${skill.texts[Math.min(rank,1)]}${rank<2&&game.wave<wave?" 第 "+wave+" 关后开放。":""}`,
-      price:rank===0?24:33,locked:rank===2||game.wave<wave,apply:player=>{player.shared[i]++;}};
+  return sharedSkills.flatMap((skill,i)=>{
+    const rank=p.shared[i];
+    if(rank>=2)return [];
+    return [{id:skill.id,name:skill.name+(rank?" · 进阶":""),
+      text:skill.texts[rank],price:rank?33:24,apply:player=>{player.shared[i]++;}}];
   });
 }
 function openShop(){
   game.purchases=new Set();
   const p=game.player;
-  game.shopPage=game.wave===1?"branch":"role";
+  const branches=p.branch<0?[0,1,2]:p.branchLevel<3?[p.branch]:[];
+  const skillStock=shuffled([
+    ...branches.map(index=>({page:"branch",offer:branchOffer(p,index)})),
+    ...roleShop(p).map(offer=>({page:"role",offer})),
+    ...sharedShop(p).map(offer=>({page:"shared",offer}))
+  ]).slice(0,5);
   game.stock={
+    branch:[],role:[],shared:[],
     field:shuffled(equipment.filter(o=>o.group==="field"&&!p.gear.has(o.unique))).slice(0,3),
     supply:shuffled(equipment.filter(o=>o.group==="supply"&&!p.gear.has(o.unique))).slice(0,3)
   };
-  if(!game.stock.supply.some(o=>o.name==="维修包"))game.stock.supply[0]=equipment.find(o=>o.name==="维修包");
+  for(const {page,offer} of skillStock)game.stock[page].push(offer);
+  game.shopPage=skillStock[0]?.page||"field";
   renderShop();
 }
 function renderShop(){
   setMode("shop");
   const p=game.player;
-  let offers=game.stock[game.shopPage];
-  if(game.shopPage==="branch")offers=p.branch<0?[0,1,2].map(branchOffer):(p.branchLevel<3?[branchOffer(p.branch)]:[]);
-  if(game.shopPage==="role")offers=roleShop(p);
-  if(game.shopPage==="shared")offers=sharedShop(p);
+  const offers=game.stock[game.shopPage];
   const itemId=o=>o.id||o.name;
-  const unavailable=o=>o.locked||game.purchases.has(itemId(o))||game.purchases.size>=3||game.coins<o.price;
+  const unavailable=o=>game.mode!=="shop"||game.purchases.has(itemId(o))||game.purchases.size>=3||game.coins<o.price;
   show(`<span class="kicker">WAVE ${game.wave} / 结算</span><h2>收工补给</h2><p>击杀 ${game.kills}　最高连杀 ${game.comboBest}<br>收入 ${game.earned} 金币　余额 ${game.coins} 金币<br>恢复 27% 生命 · 已购 ${game.purchases.size}/3 件</p>
     <div class="shop-tabs">${[["branch","专精"],["role","角色技能"],["shared","通用技能"],["field","装备"],["supply","补给"]].map(([id,name])=>
-      `<button type="button" data-shop="${id}" class="${id===game.shopPage?"selected":""}">${name}</button>`).join("")}</div>
+      `<button type="button" data-shop="${id}" class="${id===game.shopPage?"selected":""}">${name} ${game.stock[id].length}</button>`).join("")}</div>
     <div class="choices">${offers.length?offers.map((o,i)=>item(o.name,`${o.text}　¢${o.price}`,
-      `data-buy="${i}" data-product="${itemId(o)}" ${unavailable(o)?"disabled":""}`)).join(""):"<p>这一栏已买满。</p>"}</div>
+      `data-buy="${i}" data-product="${itemId(o)}" ${unavailable(o)?"disabled":""}`)).join(""):"<p>本轮这一栏没有进货。</p>"}</div>
     <button type="button" class="primary" id="next">${game.wave===6?"完成六关":"进入下一关"}</button>`);
   for(const button of screen.querySelectorAll("[data-shop]"))button.onclick=()=>{game.shopPage=button.dataset.shop;renderShop();};
   for(const button of screen.querySelectorAll("[data-buy]"))button.onclick=()=>{
