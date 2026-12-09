@@ -60,7 +60,9 @@ const heroes=[
   {name:"米骚瑞",kind:"双锋 / 风切",hp:105,speed:145,attack:26,rate:1.54,crit:.12,pickup:86,color:C.purple,
     flavor:"来祖安游玩的老钱公子，衣着讲究，跟街坊照样聊得来。",branches:["扇面","纵深","节拍"]},
   {name:"张哥",kind:"安全套弹 / 女伴支援",hp:97,speed:148,attack:24,rate:1.58,crit:.09,pickup:91,color:C.blue,
-    flavor:"张哥最爱和女人上床。约会归约会，安全套他自带。",branches:["多带几枚","弹回再打","散场爆泡"]}
+    flavor:"张哥最爱和女人上床。约会归约会，安全套他自带。",branches:["多带几枚","弹回再打","散场爆泡"]},
+  {name:"tom",kind:"冰杯水线 / 徒步留潮",hp:98,speed:155,attack:25,rate:1.58,crit:.10,pickup:86,color:C.blue,
+    flavor:"从中山潮到下北泽，一天徒步 52 公里。实走每 52px 留一滩水，杂兵湿透就风湿犯了。",branches:["侧喷","穿流","水花"]}
 ];
 const ordinary=[
   {name:"冲锋兵",hp:37,speed:61,damage:15,r:11,color:C.rose},
@@ -113,6 +115,10 @@ const specialties=[
     [["备一对","每次打出 2 枚安全套弹"],["多备一枚","每次打出 3 枚安全套弹"],["口袋装满","每次打出 4 枚安全套弹"]],
     [["弹性十足","命中后最多弹向另一名敌人 1 次"],["回头再约","一枚安全套弹最多反弹 2 次"],["满街回弹","一枚安全套弹最多反弹 3 次"]],
     [["散场余兴","被安全套弹套住的敌人倒下时会爆泡"],["余兴加场","爆泡半径增至 34px"],["扫兴退散","爆泡半径增至 42px"]]
+  ],[
+    [["一杯双吸管","每次发射 2 道水线"],["三股街潮","每次发射 3 道水线"],["潮流合刊","每次发射 4 道水线"]],
+    [["通勤捷径","水线额外穿透 1 名敌人"],["中山穿街","水线额外穿透 2 名敌人"],["一线走到底","水线额外穿透 3 名敌人"]],
+    [["鞋尖溅水","水线首次命中会溅湿附近 1 名杂兵"],["沿街甩水","水线首次命中会溅湿附近 2 名杂兵"],["踩水外拍","水线首次命中会溅湿附近 3 名杂兵"]]
   ]
 ];
 const trainingNames=[
@@ -122,7 +128,8 @@ const trainingNames=[
   ["双黄土蛋","连单出餐","保温护垫","轻装送单","破壳爆点","扩容餐箱"],
   ["机翼切削","提前放飞","防护飞行服","跑道急行","高压点火","塔台搜索"],
   ["磨锋","练拍","加厚内衬","轻快步","看准来路","整理行囊"],
-  ["拉紧橡圈","拆包熟手","养足精神","赶下一场","找准落点","外套深袋"]
+  ["拉紧橡圈","拆包熟手","养足精神","赶下一场","找准落点","外套深袋"],
+  ["冰杯加压","双手换杯","风衣内衬","徒步提速","街拍对焦","西装侧袋"]
 ];
 const sidearms=[
   [["回帖", "直线打出贯穿文字。", "打出去的文字折返，再穿一次。"],
@@ -138,7 +145,9 @@ const sidearms=[
   [["蓝绸束光","束光穿过敌人，短暂缚住普通敌人。","束光首次命中时，向左右各迸出一束散光。"],
     ["街角礼匣","在附近放下礼匣，敌人靠近会引爆并喷出一扇近距散弹。","礼匣爆开后，再朝另一侧喷出散弹。"]],
   [["阿岚·床头备用","阿岚在前方放下一枚充气安全套。敌人踩中时爆开，把近敌推走。","气囊爆开后留下短暂的橡胶圈，绊慢附近杂兵。"],
-    ["小乔·安全措施","小乔撑开随行护膜，挡住一发普通敌弹。","护膜可挡两发，并把挡下的弹反射回去。"]]
+    ["小乔·安全措施","小乔撑开随行护膜，挡住一发普通敌弹。","护膜可挡两发，并把挡下的弹反射回去。"]],
+  [["下北泽回潮","推出一道宽浪，穿过敌人并叠加潮湿。","宽浪沿原路折返，可再次命中。"],
+    ["风湿预警","周期性引爆附近一名湿透的杂兵身上的水分，击退周围杂兵。","冲击会把附近的其他杂兵也直接溅湿。"]]
 ];
 const links=[
   [["回帖爆楼","折返文字撞上被点名的敌人，会提前引爆标记。"],
@@ -154,7 +163,9 @@ const links=[
   [["灯开即响","束光扫过礼匣时提前引爆，有机会在敌人贴身前打出散射。"],
     ["压轴回礼","礼匣爆开会向正对的敌人送出一束长风切，贯穿整列。"]],
   [["双重保护","小乔每次挡弹，都会引爆附近已布好的一个气囊。"],
-    ["约会后半场","阿岚的气囊爆开时，沿着小乔护送的方向打出三枚安全套弹。"]]
+    ["约会后半场","阿岚的气囊爆开时，沿着小乔护送的方向打出三枚安全套弹。"]],
+  [["踩出浪来","宽浪经过徒步留下的水洼时，会卷起水柱。"],
+    ["湿冷过街","宽浪打中湿透的杂兵时，可提前触发风湿预警。"]]
 ];
 const devices=[
   {name:"磁力吊钩",color:C.blue,x:91,y:252},
@@ -417,6 +428,20 @@ const heroArt=[sprite(g=>{
   box(g,C.cream,6,24,3,2);box(g,C.cream,24,24,2,2);
   box(g,C.steel,11,28,3,2);box(g,C.steel,18,28,4,2);
   box(g,C.paper,20,21,2,1);
+}),sprite(g=>{
+  poly(g,C.ink,[[6,10],[7,5],[11,2],[20,1],[25,5],[25,13],[22,16],[27,17],[31,22],[30,27],[23,28],[23,32],[17,32],[16,28],[15,32],[8,32],[8,28],[2,27],[1,23],[5,18],[10,16],[7,14]]);
+  poly(g,C.steel,[[8,8],[10,5],[14,3],[20,3],[24,6],[23,9],[20,7],[18,10],[16,7],[12,11],[8,12]]);
+  poly(g,C.cream,[[9,11],[13,9],[17,8],[22,8],[24,10],[23,14],[20,16],[14,16],[10,14]]);
+  box(g,C.ink,9,9,7,4);box(g,C.ink,17,9,7,4);box(g,C.ink,15,10,3,1);
+  box(g,C.dim,11,10,3,2);box(g,C.paper,19,10,3,2);box(g,C.gold,9,14,1,2);
+  box(g,C.rust,17,14,4,1);
+  poly(g,C.steel,[[4,21],[7,18],[13,17],[19,17],[25,18],[28,21],[28,26],[22,27],[8,27],[4,26]]);
+  poly(g,C.ink,[[12,17],[16,21],[17,27],[10,24],[9,20]]);
+  poly(g,C.tile,[[22,17],[19,21],[17,27],[23,24],[24,20]]);
+  for(const x of [6,8,25,27])box(g,C.dim,x,21,1,4);
+  box(g,C.cream,3,24,3,2);box(g,C.cream,27,22,3,3);
+  box(g,C.blue,27,18,5,4);box(g,C.paper,31,16,1,4);box(g,C.paper,28,18,3,1);
+  box(g,C.paper,9,29,5,2);box(g,C.paper,18,29,5,2);
 })];
 const datePartners=[sprite(g=>{
   poly(g,C.ink,[[8,13],[9,5],[16,2],[22,4],[25,11],[23,18],[26,24],[24,29],[9,29],[6,24],[9,17]]);
@@ -431,7 +456,8 @@ const datePartners=[sprite(g=>{
 })];
 function drawHero(p){
   if(p.ride){drawRide(p);return;}
-  const bob=Math.hypot(input.x,input.y)>.05?Math.round(Math.sin(game.elapsed*23)):0;
+  const bob=game.hero===7?Math.round(Math.sin(p.hikeStep/52*TAU)*p.momentum*1.8):
+    Math.hypot(input.x,input.y)>.05?Math.round(Math.sin(game.elapsed*23)):0;
   disk(ctx,C.ink,p.x,p.y+15,13);
   if(p.invul>0&&Math.floor(game.elapsed*23)%2===0){ctx.strokeStyle=C.paper;ctx.lineWidth=2;ctx.strokeRect(Math.round(p.x-20),Math.round(p.y-21),40,40);}
   if(game.hero>=4&&p.face.x<-.15){
@@ -488,7 +514,7 @@ function start(index,endless=false){
   game.player={x:180,y:320,hp:h.hp,maxHP:h.hp,speed:h.speed,attack:h.attack,rate:h.rate,crit:h.crit,pickup:h.pickup,
     face:{x:0,y:-1},invul:0,fire:0,branch:-1,branchLevel:0,tools:[0,0],toolTimers:[0,0],charge:0,link:-1,linkReady:0,ride:null,
     armor:0,gear:new Set(),insulateAt:0,extraDevice:false,medkit:false,medicine:false,momentum:0,
-    statRanks:upgrades.map(()=>0),shared:sharedSkills.map(()=>0),travel:0,droneAt:0,winchAt:0,winchUntil:0,smokeAt:0,salvage:0,reserveHeal:0,swordBeat:0};
+    statRanks:upgrades.map(()=>0),shared:sharedSkills.map(()=>0),travel:0,droneAt:0,winchAt:0,winchUntil:0,smokeAt:0,salvage:0,reserveHeal:0,swordBeat:0,hikeStep:0};
   if(endless){
     game.wave=7;game.level=8;game.coins=30;game.nextXP=312;
     Object.assign(game.player,{maxHP:h.hp+24,hp:h.hp+24,attack:h.attack*1.36,rate:h.rate*1.18,speed:h.speed*1.08});
@@ -508,7 +534,7 @@ function beginWave(){
   game.devices=devices.flatMap((device,id)=>!p.extraDevice&&id===(game.wave+1)%3?[]:[{...device,id,charge:0,state:"ready",t:0}]);
   bakeArena(game.wave);
   Object.assign(p,{x:180,y:320,fire:0,invul:0,toolTimers:[0,.7],charge:0,linkReady:0,ride:null,
-    extraDevice:false,medicine:p.medkit,medkit:false,insulateAt:0,momentum:0,travel:0,droneAt:2,winchAt:3,winchUntil:0,smokeAt:0});
+    extraDevice:false,medicine:p.medkit,medkit:false,insulateAt:0,momentum:0,travel:0,droneAt:2,winchAt:3,winchUntil:0,smokeAt:0,hikeStep:0});
   setMode("play");updateHUD();
 }
 function clearControls(){
@@ -661,6 +687,14 @@ function fire(p,e){
       shoot(p,bearing,326,p.attack*(crit?1.75:1)/Math.sqrt(count),
         {type:"wrap",crit,life:.56,r:6,bounces:p.branch===1?master:0,popRank:p.branch===2?master:0});
     }
+  }else if(game.hero===7){
+    if(distance(p,e)>198)return false;
+    const count=1+(p.branch===0?master:0),crit=Math.random()<p.crit;
+    for(let i=0;i<count;i++){
+      const bearing=angle+(i-(count-1)*.5)*.14;
+      shoot(p,bearing,335,p.attack*(crit?1.75:1)/Math.pow(count,.48),
+        {type:"waterline",crit,life:.60,r:5,pierce:p.branch===1?master:0,splash:p.branch===2?master:0});
+    }
   }
   sound("shot");return true;
 }
@@ -737,6 +771,21 @@ function pulse(at,radius,power,color,push=0,inner=0){
 function zone(type,at,r,t,power){
   if(game.zones.length>=8)game.zones.shift();
   game.zones.push({type,x:at.x,y:at.y,r,t,power,step:0});
+}
+function drench(e){
+  if(e.bossId>=0||e.hp<=0)return;
+  const wet=e.wetUntil>game.elapsed?e.wet:0;
+  e.wet=Math.min(2,wet+1);e.wetUntil=game.elapsed+2.4;
+  if(e.wet<2)return;
+  e.slowUntil=Math.max(e.slowUntil||0,game.elapsed+.85);
+  if(wet<2)addEffect({type:"text",value:"风湿犯了",x:e.x,y:e.y-12,t:.46,max:.46,color:C.blue});
+}
+function wetBurst(e,power,advanced){
+  e.wet=0;e.wetUntil=0;
+  pulse(e,51,power,C.blue,120);
+  if(advanced)for(const foe of game.enemies){
+    if(foe!==e&&distance(e,foe)<58)drench(foe);
+  }
 }
 function runShared(p,fromX,fromY){
   if(p.shared[0]){
@@ -914,6 +963,16 @@ function releaseTools(p,dt){
         zone("dateGuard",p,31,3.2,p.attack*.70);
         Object.assign(game.zones.at(-1),{blocks:rank,advanced:rank===2});
       }
+    }else if(game.hero===7){
+      if(i===0){
+        p.toolTimers[i]=3.4;
+        shoot(p,bearing,292,p.attack*.81,{type:"streetwave",r:13,life:rank===2?1.13:.57,pierce:7,
+          returnAt:rank===2?.56:0});
+      }else{
+        const soaked=game.enemies.find(e=>e.hp>0&&e.bossId<0&&e.wet===2&&e.wetUntil>game.elapsed&&distance(p,e)<160);
+        if(!soaked){p.toolTimers[i]=.25;continue;}
+        p.toolTimers[i]=4.8;wetBurst(soaked,p.attack*1.10,rank===2);
+      }
     }else if(i===0){
       zone(rank===2?"crust":"spill",target,44,2.3,p.attack*.18);
       addEffect({type:"shock",x:target.x,y:target.y,r:44,t:.27,max:.27,color:C.gold});
@@ -975,6 +1034,10 @@ function advanceFeedback(dt){
     }
     if(z.type==="dateRing")for(const e of game.enemies){
       if(e.bossId<0&&e.hp>0&&distance(z,e)<z.r)e.slowUntil=Math.max(e.slowUntil||0,game.elapsed+.20);
+    }
+    if(z.type==="hikePuddle"&&z.step<=0&&z.t>0){
+      z.step=.48;
+      for(const e of game.enemies)if(distance(z,e)<z.r+e.r*.35)drench(e);
     }
     if(z.type==="gift"&&(z.t<=0||(game.elapsed>=z.armAt&&game.enemies.some(e=>e.hp>0&&distance(e,z)<e.r+15)))){
       blastGift(z);game.zones.splice(i,1);continue;
@@ -1353,8 +1416,9 @@ function bulletAction(dt,p,icons){
       b.turns--;b.life=.53;b.vx*=-1;b.vy*=-1;b.hit.length=0;
       b.x=clamp(b.x,5,W-5);b.y=clamp(b.y,69,H-7);
     }
-    if(b.type==="echo"&&b.returnAt&&(b.life<=b.returnAt||b.x<8||b.x>W-8||b.y<70||b.y>H-8)){
+    if((b.type==="echo"||b.type==="streetwave")&&b.returnAt&&(b.life<=b.returnAt||b.x<8||b.x>W-8||b.y<70||b.y>H-8)){
       b.returnAt=0;b.folded=true;b.vx*=-1;b.vy*=-1;b.hit.length=0;
+      if(b.type==="streetwave")b.life=.56;
     }
     if(b.life<=0||b.x<-40||b.y<48||b.x>W+40||b.y>H+40){
       if(b.type==="egg")shock(b);
@@ -1363,6 +1427,12 @@ function bulletAction(dt,p,icons){
     if(b.type==="egg")continue;
     if(b.type==="ribbon"&&p.link===0){
       for(const z of game.zones)if(z.type==="gift"&&distance(b,z)<12)z.t=0;
+    }
+    if(b.type==="streetwave"&&p.link===0){
+      for(const z of game.zones)if(z.type==="hikePuddle"&&!z.lifted&&distance(b,z)<z.r+b.r){
+        z.lifted=true;pulse(z,39,p.attack*.67,C.blue,74);
+        for(const offset of [-10,0,10])chip(z.x+offset,z.y,offset*2,-105,C.blue,.30,4);
+      }
     }
     if(b.type==="hostile"){
       const guard=!b.bossShot&&game.zones.find(z=>z.type==="dateGuard"&&z.blocks>0&&distance(z,b)<z.r+b.r);
@@ -1411,6 +1481,21 @@ function bulletAction(dt,p,icons){
           const target=game.enemies.find(foe=>foe!==e&&foe.hp>0&&!b.hit.includes(foe.id)&&distance(e,foe)<92);
           if(target)shoot(e,Math.atan2(target.y-e.y,target.x-e.x),312,b.damage*.72,
             {type:"wrap",life:.34,r:5,bounces:b.bounces-1,hit:[...b.hit,e.id]});
+        }
+      }
+      if(b.type==="waterline"||b.type==="streetwave"){
+        const soaked=e.wet===2&&e.wetUntil>game.elapsed;
+        drench(e);
+        if(b.splash){
+          const nearby=game.enemies.filter(foe=>foe!==e&&foe.hp>0&&foe.bossId<0&&distance(e,foe)<54).slice(0,b.splash);
+          if(nearby.length)addEffect({type:"shock",x:e.x,y:e.y,r:37,t:.18,max:.18,color:C.blue});
+          for(const foe of nearby)drench(foe);
+          b.splash=0;
+        }
+        if(b.type==="streetwave"&&p.link===1&&e.hp>0&&soaked&&p.toolTimers[1]>1.5&&p.linkReady<=game.elapsed){
+          p.linkReady=game.elapsed+3;
+          p.toolTimers[1]=4.8;
+          wetBurst(e,p.attack*1.10,p.tools[1]===2);
         }
       }
       if(b.ricochet){
@@ -1500,6 +1585,15 @@ function combat(dt){
   const icons=characterPassives(p,dt);
   releaseTools(p,dt);
   runShared(p,fromX,fromY);
+  if(game.hero===7){
+    p.hikeStep+=Math.hypot(p.x-fromX,p.y-fromY);
+    if(p.hikeStep>=52){
+      p.hikeStep%=52;
+      const puddles=game.zones.filter(z=>z.type==="hikePuddle");
+      if(puddles.length===3)game.zones.splice(game.zones.indexOf(puddles[0]),1);
+      zone("hikePuddle",{x:fromX,y:fromY},21,1.55,0);
+    }
+  }
   updateDevices(p,dt);
   updateHazards(p,dt);
   advanceFeedback(dt);
@@ -1537,7 +1631,7 @@ function loot(dt){
   }
 }
 function milestoneOffers(p){
-  const coreBranches=[[0,1],[2],[0],[2],[0,2],[1,2],[0,1,2]][game.hero];
+  const coreBranches=[[0,1],[2],[0],[2],[0,2],[1,2],[0,1,2],[0,1,2]][game.hero];
   const branches=coreBranches.filter(i=>p.branch<0||p.branch===i);
   const offers=[];
   const numericOnly=p.branchLevel>0&&(game.hero===3||(game.hero===6&&p.branch===2));
@@ -1785,6 +1879,10 @@ function drawEnemy(e){
     ctx.setLineDash([7,5]);ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.stroke();ctx.restore();
   }
   ctx.drawImage(atlas,Math.round(x-size/2),Math.round(y-size/2),size,size);
+  if(e.wetUntil>game.elapsed){
+    box(ctx,C.blue,x+size*.29,y-size*.45,3,5);
+    if(e.wet===2)box(ctx,C.paper,x+size*.29+4,y-size*.45+3,2,4);
+  }
   if(e.locked){
     ctx.save();ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.globalAlpha=.77;ctx.beginPath();ctx.arc(x,y,size*.46,0,TAU);ctx.stroke();ctx.restore();
   }
@@ -1830,6 +1928,11 @@ function drawBullets(hostile=false){
       box(ctx,C.blue,b.x-5,b.y-5,10,10);box(ctx,C.paper,b.x-2,b.y-2,4,4);
     }else if(b.type==="plane"){
       drawPlane(b);
+    }else if(b.type==="waterline"||b.type==="streetwave"){
+      const wide=b.type==="streetwave";
+      line(ctx,C.steel,b.x-b.vx*.072,b.y-b.vy*.072,b.x,b.y,wide?19:7);
+      line(ctx,b.folded?C.cream:C.blue,b.x-b.vx*.051,b.y-b.vy*.051,b.x,b.y,wide?13:4);
+      box(ctx,C.paper,b.x-2,b.y-2,wide?5:3,wide?5:3);
     }else if(b.type==="wrap"){
       ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y));ctx.rotate(Math.atan2(b.vy,b.vx));
       poly(ctx,C.ink,[[-7,-5],[2,-5],[7,-2],[7,2],[2,5],[-7,5]]);
@@ -1909,6 +2012,11 @@ function drawZones(){
       box(ctx,C.ink,z.x-9,z.y-6,18,11);
       box(ctx,tint,z.x-7,z.y-5,14,7);
       box(ctx,C.paper,z.x-1,z.y-5,2,7);
+    }else if(z.type==="hikePuddle"){
+      ctx.save();ctx.globalAlpha=Math.min(z.t*3,.75);
+      poly(ctx,C.steel,[[z.x-21,z.y+2],[z.x-14,z.y-6],[z.x+5,z.y-10],[z.x+20,z.y-3],[z.x+17,z.y+7],[z.x-9,z.y+10]]);
+      line(ctx,z.lifted?C.paper:C.blue,z.x-12,z.y+4,z.x+6,z.y+4,2);
+      line(ctx,C.paper,z.x+1,z.y-4,z.x+10,z.y-4,1);ctx.restore();
     }else if(z.type==="fog"){
       ctx.save();ctx.globalAlpha=.21*Math.min(1,z.t*2);
       disk(ctx,C.steel,z.x,z.y,z.r);disk(ctx,C.blue,z.x+13,z.y-8,z.r*.48);ctx.restore();
