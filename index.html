@@ -37,6 +37,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}#arena,.sc
 <script>
 "use strict";
 const W=360,H=640,MAX_ENEMIES=120,MAX_BULLETS=400,TAU=Math.PI*2;
+const HIKE_DISTANCE=58;
+const xpToNext=level=>level<10?60+(level-1)*10:195+(level-10)*38;
 const C={ink:"#1a1418",bg:"#141d19",tile:"#1d2a23",line:"#34493c",dim:"#8ca493",paper:"#eae7c8",lime:"#cbf36b",rose:"#ff6371",blue:"#58dce2",gold:"#ffb45b",purple:"#9b7bdd",deep:"#593e78",steel:"#4e6474",cream:"#dbaa82",rust:"#a94d51",green:"#548451"};
 const canvas=document.querySelector("#arena"),ctx=canvas.getContext("2d",{alpha:false}),screen=document.querySelector("#screen"),hud=document.querySelector("#hud");
 const stick=document.querySelector("#stick"),thumb=document.querySelector("#thumb");
@@ -62,7 +64,7 @@ const heroes=[
   {name:"张哥",kind:"安全套弹 / 女伴支援",hp:97,speed:148,attack:24,rate:1.58,crit:.09,pickup:91,color:C.blue,
     flavor:"张哥最爱和女人上床。约会归约会，安全套他自带。",branches:["多带几枚","弹回再打","散场爆泡"]},
   {name:"tom",kind:"冰杯水线 / 徒步留潮",hp:98,speed:155,attack:25,rate:1.58,crit:.10,pickup:86,color:C.blue,
-    flavor:"从中山潮到下北泽，一天徒步 52 公里。实走每 52px 留一滩水，杂兵湿透就风湿犯了。",branches:["侧喷","穿流","水花"]}
+    flavor:`从中山潮到下北泽，一天徒步 ${HIKE_DISTANCE} 公里。实走每 ${HIKE_DISTANCE}px 留一滩水，杂兵湿透就风湿犯了。`,branches:["侧喷","穿流","水花"]}
 ];
 const ordinary=[
   {name:"冲锋兵",hp:37,speed:61,damage:15,r:11,color:C.rose},
@@ -173,7 +175,7 @@ const devices=[
   {name:"回收机",color:C.lime,x:91,y:408}
 ];
 const game={mode:"title",hero:0,wave:1,remaining:60,elapsed:0,spawn:0,player:null,enemies:[],bullets:[],drops:[],
-  kills:0,earned:0,coins:0,xp:0,nextXP:84,level:1,maxSeen:0,maxBullets:0,serial:0,warningTimer:0,
+  kills:0,earned:0,coins:0,xp:0,nextXP:xpToNext(1),level:1,breakthroughBank:0,maxSeen:0,maxBullets:0,serial:0,warningTimer:0,
   bossOrder:[],bossPhase:false,bossMortarLanded:false,endless:false,orbit:0,carWait:0,effects:[],zones:[],sparks:[],
   packAt:0,lastSide:-1,combo:0,comboLeft:0,comboBest:0,hitKick:0,devices:[],wrecks:[],hazards:[],hazardAt:0,lastStrike:null};
 let endlessUnlocked=false,mute=false,audio=null,lastShot=-1,lastPickup=-1;
@@ -260,12 +262,12 @@ function updateMusic(){
   }
 }
 const upgrades=[
-  {name:"火力",cap:4,each:"基础攻击 +6%",apply:(p,h)=>p.attack+=h.attack*.06},
-  {name:"攻速",cap:4,each:"基础攻速 +5%",apply:(p,h)=>p.rate+=h.rate*.05},
-  {name:"耐力",cap:4,each:"最大生命和当前生命各 +7",apply:p=>{p.maxHP+=7;p.hp+=7;}},
-  {name:"移速",cap:3,each:"基础移速 +4%",apply:(p,h)=>p.speed+=h.speed*.04},
-  {name:"暴击",cap:4,each:"暴击率 +3 个百分点",apply:p=>p.crit+=.03},
-  {name:"拾取半径",cap:3,each:"拾取半径 +12px",apply:p=>p.pickup+=12}
+  {name:"火力",cap:4,key:"attack",unit:"",offense:true,apply:(p,h)=>p.attack+=h.attack*.06},
+  {name:"攻速",cap:4,key:"rate",unit:" 次/秒",offense:true,apply:(p,h)=>p.rate+=h.rate*.05},
+  {name:"耐力",cap:4,key:"maxHP",unit:" 生命",apply:p=>{p.maxHP+=7;p.hp+=7;}},
+  {name:"移速",cap:3,key:"speed",unit:" px/秒",apply:(p,h)=>p.speed+=h.speed*.04},
+  {name:"暴击",cap:4,key:"crit",unit:"%",offense:true,apply:p=>p.crit+=.03},
+  {name:"拾取半径",cap:3,key:"pickup",unit:" px",apply:p=>p.pickup+=12}
 ];
 const sharedSkills=[
   {id:"mine",name:"绊线地雷",texts:["累积走过一段路后，在脚下布置可被敌人踩响的地雷。","地雷引爆后，原地再爆一次。"]},
@@ -456,7 +458,7 @@ const datePartners=[sprite(g=>{
 })];
 function drawHero(p){
   if(p.ride){drawRide(p);return;}
-  const bob=game.hero===7?Math.round(Math.sin(p.hikeStep/52*TAU)*p.momentum*1.8):
+  const bob=game.hero===7?Math.round(Math.sin(p.hikeStep/HIKE_DISTANCE*TAU)*p.momentum*1.8):
     Math.hypot(input.x,input.y)>.05?Math.round(Math.sin(game.elapsed*23)):0;
   disk(ctx,C.ink,p.x,p.y+15,13);
   if(p.invul>0&&Math.floor(game.elapsed*23)%2===0){ctx.strokeStyle=C.paper;ctx.lineWidth=2;ctx.strokeRect(Math.round(p.x-20),Math.round(p.y-21),40,40);}
@@ -508,7 +510,7 @@ function selectHero(index){
   screen.querySelector("#heroBrief").innerHTML=`${h.flavor}<br>HP ${h.hp}　移速 ${h.speed}　攻击 ${h.attack}　攻速 ${h.rate}　暴击 ${Math.round(h.crit*100)}%　拾取 ${h.pickup}`;
 }
 function start(index,endless=false){
-  game.hero=index;game.wave=1;game.coins=game.xp=0;game.nextXP=84;game.level=1;
+  game.hero=index;game.wave=1;game.coins=game.xp=game.breakthroughBank=0;game.level=1;game.nextXP=xpToNext(game.level);
   game.endless=endless;game.bossOrder=shuffled([0,1,2,3,4]).slice(0,3);
   const h=heroes[index];
   game.player={x:180,y:320,hp:h.hp,maxHP:h.hp,speed:h.speed,attack:h.attack,rate:h.rate,crit:h.crit,pickup:h.pickup,
@@ -516,7 +518,7 @@ function start(index,endless=false){
     armor:0,gear:new Set(),insulateAt:0,extraDevice:false,medkit:false,medicine:false,momentum:0,
     statRanks:upgrades.map(()=>0),shared:sharedSkills.map(()=>0),travel:0,droneAt:0,winchAt:0,winchUntil:0,smokeAt:0,salvage:0,reserveHeal:0,swordBeat:0,hikeStep:0};
   if(endless){
-    game.wave=7;game.level=8;game.coins=30;game.nextXP=312;
+    game.wave=7;game.level=8;game.coins=30;game.nextXP=xpToNext(game.level);
     Object.assign(game.player,{maxHP:h.hp+24,hp:h.hp+24,attack:h.attack*1.36,rate:h.rate*1.18,speed:h.speed*1.08});
     game.player.tools=[1,1];
   }
@@ -1587,8 +1589,8 @@ function combat(dt){
   runShared(p,fromX,fromY);
   if(game.hero===7){
     p.hikeStep+=Math.hypot(p.x-fromX,p.y-fromY);
-    if(p.hikeStep>=52){
-      p.hikeStep%=52;
+    if(p.hikeStep>=HIKE_DISTANCE){
+      p.hikeStep%=HIKE_DISTANCE;
       const puddles=game.zones.filter(z=>z.type==="hikePuddle");
       if(puddles.length===3)game.zones.splice(game.zones.indexOf(puddles[0]),1);
       zone("hikePuddle",{x:fromX,y:fromY},21,1.55,0);
@@ -1638,7 +1640,8 @@ function milestoneOffers(p){
   if(p.branchLevel<3&&branches.length&&!numericOnly){
     const branch=branches.length===1?branches[0]:shuffled(branches)[0];
     const [name,text]=specialties[game.hero][branch][p.branchLevel];
-    offers.push({id:"core",name,text,apply:()=>{p.branch=branch;p.branchLevel++;}});
+    const detail=p.branch<0?`${text}。选中后锁定「${heroes[game.hero].branches[branch]}」专精。`:text;
+    offers.push({id:"core",name,text:detail,apply:()=>{p.branch=branch;p.branchLevel++;}});
   }
   for(const [index,[name,,text]] of sidearms[game.hero].entries()){
     if(p.tools[index]===1)offers.push({id:"role-"+index,name,text,apply:()=>{p.tools[index]++;}});
@@ -1650,32 +1653,63 @@ function milestoneOffers(p){
   }
   return offers;
 }
+function statPreview(p,option){
+  const next={...p};
+  option.apply(next,heroes[game.hero]);
+  const showValue=value=>{
+    if(option.key==="crit")return (value*100).toFixed(1).replace(/\.0$/,"")+option.unit;
+    const digits=option.key==="rate"?2:option.key==="attack"?1:0;
+    return Number(value.toFixed(digits))+option.unit;
+  };
+  const values=`${showValue(p[option.key])} → ${showValue(next[option.key])}`;
+  return option.key==="maxHP"?`${values} · 当前生命 +7`:values;
+}
+function pickStats(available,count){
+  const pool=shuffled(available);
+  const offense=pool.find(({option})=>option.offense);
+  const survival=pool.find(({option})=>!option.offense);
+  const balanced=[offense,survival].filter(Boolean);
+  return shuffled([...balanced,...pool.filter(pick=>!balanced.includes(pick))].slice(0,count));
+}
 function offerUpgrade(resume){
   const p=game.player;
   const available=upgrades.map((option,index)=>({option,index})).filter(({option,index})=>p.statRanks[index]<option.cap);
   let earned=false;
-  let milestone;
+  let milestone,banked=false;
   while(game.xp>=game.nextXP){
-    const mechanics=(!available.length||(game.level+1)%10===0)?milestoneOffers(p):[];
-    if(!available.length&&!mechanics.length){game.xp=0;break;}
-    game.xp-=game.nextXP;game.level++;game.nextXP+=game.level<7?27:34;
-    milestone=game.level%10===0?shuffled(mechanics)[0]:undefined;
+    game.xp-=game.nextXP;game.level++;game.nextXP=xpToNext(game.level);
+    if(game.level%10===0){
+      milestone=shuffled(milestoneOffers(p))[0];
+      if(!milestone){game.breakthroughBank++;banked=true;}
+    }
     if(available.length||milestone){earned=true;break;}
   }
   if(!earned){resume();return;}
   setMode("upgrade");
-  const picks=shuffled(available).slice(0,milestone?2:3);
+  const picks=pickStats(available,milestone?2:3);
   sound("level");
   show(`<span class="kicker">LV ${game.level} / 升级</span><h2>${milestone?"十级突破":"训练一项属性"}</h2>
-    <p>${milestone?"从当前选项里选一项。新技能仍由关后商店提供。":"每 10 级有机会强化一项已有技能。新技能在商店购买。"}</p>
+    <p>${milestone?"从当前选项里选一项。新技能在关后商店购买。":banked?"已有技能无法进阶。本次突破已保留，买到可进阶技能后可领取。":"每 10 级可突破一次。新技能在关后商店购买。"}</p>
     <div class="choices">${milestone?item(milestone.name+" · 机制强化",milestone.text,`data-mechanic="${milestone.id}"`):""}${picks.map(({option,index},i)=>item(trainingNames[game.hero][index]+" · "+option.name,
-      `${option.each}　${p.statRanks[index]+1}/${option.cap} 级`,`data-up="${i}" data-stat="${index}"`)).join("")}</div>`);
+      `${statPreview(p,option)}　${p.statRanks[index]+1}/${option.cap} 级`,`data-up="${i}" data-stat="${index}"`)).join("")}</div>`);
   if(milestone)screen.querySelector("[data-mechanic]").onclick=()=>{milestone.apply();offerUpgrade(resume);};
   for(const button of screen.querySelectorAll("[data-up]"))button.onclick=()=>{
     const {option,index}=picks[Number(button.dataset.up)];
     p.statRanks[index]++;option.apply(p,heroes[game.hero]);
     offerUpgrade(resume);
   };
+}
+function offerDeferredBreakthrough(resume){
+  const offer=game.breakthroughBank>0?shuffled(milestoneOffers(game.player))[0]:undefined;
+  if(!offer){resume();return;}
+  setMode("upgrade");
+  sound("level");
+  show(`<span class="kicker">已保留 ${game.breakthroughBank} 次</span><h2>领取十级突破</h2><p>现在已有可进阶技能。</p>
+    <div class="choices">${item(offer.name+" · 机制强化",offer.text,`data-mechanic="${offer.id}"`)}
+    <button type="button" class="choice" id="skipBreakthrough">放弃这次突破</button></div>`);
+  const finish=()=>{game.breakthroughBank--;offerDeferredBreakthrough(resume);};
+  screen.querySelector("[data-mechanic]").onclick=()=>{offer.apply();finish();};
+  screen.querySelector("#skipBreakthrough").onclick=finish;
 }
 function die(){
   setMode("dead");
@@ -1688,7 +1722,10 @@ function clearWave(){
   p.hp=Math.min(p.maxHP,p.hp+Math.ceil(p.maxHP*.27));
   for(const d of game.drops)if(distance(p,d)<=p.pickup)collect(d);
   game.drops.length=0;
-  const bonus=9+game.wave*2+(p.gear.has("voucher")?7:0);game.coins+=bonus;game.earned+=bonus;
+  const earlyXP=[24,36,60][game.wave-1]||0;
+  game.xp+=earlyXP;
+  const bonus=9+game.wave*2+([4,6,6][game.wave-1]||0)+(p.gear.has("voucher")?7:0);
+  game.coins+=bonus;game.earned+=bonus;
   offerUpgrade(openShop);
 }
 function branchOffer(p,index){
@@ -1701,7 +1738,7 @@ function roleShop(p){
   const offers=sidearms[game.hero].flatMap(([name,initial,advanced],index)=>{
     const rank=p.tools[index];
     if(rank>=2)return [];
-    return [{id:"role-"+index,name:name+(rank?" · 进阶":" · 新武器"),
+    return [{id:"role-"+index,name:name+(rank?" · 进阶":" · 新武器"),newWeapon:!rank,
       text:rank?advanced:initial,price:rank?42:29,apply:player=>{player.tools[index]++;}}];
   });
   if(p.link<0&&p.tools.every(Boolean)&&p.tools.includes(2)){
@@ -1728,13 +1765,19 @@ function openShop(){
     ...branches.map(index=>({page:"branch",offer:branchOffer(p,index)})),
     ...roleShop(p).map(offer=>({page:"role",offer})),
     ...sharedShop(p).map(offer=>({page:"shared",offer}))
-  ]).slice(0,5);
+  ]);
+  if(game.wave<=3){
+    const bothOwned=p.tools.every(Boolean);
+    const linkIndex=bothOwned?skillStock.findIndex(({offer})=>offer.id==="role-link"):-1;
+    const priority=linkIndex>=0?linkIndex:skillStock.findIndex(({page,offer})=>page==="role"&&(bothOwned||offer.newWeapon));
+    if(priority>0)skillStock.unshift(...skillStock.splice(priority,1));
+  }
   game.stock={
     branch:[],role:[],shared:[],
     field:shuffled(equipment.filter(o=>o.group==="field"&&!p.gear.has(o.unique))).slice(0,3),
     supply:shuffled(equipment.filter(o=>o.group==="supply"&&!p.gear.has(o.unique))).slice(0,3)
   };
-  for(const {page,offer} of skillStock)game.stock[page].push(offer);
+  for(const {page,offer} of skillStock.slice(0,5))game.stock[page].push(offer);
   game.shopPage=skillStock[0]?.page||"field";
   renderShop();
 }
@@ -1744,7 +1787,7 @@ function renderShop(){
   const offers=game.stock[game.shopPage];
   const itemId=o=>o.id||o.name;
   const unavailable=o=>game.mode!=="shop"||game.purchases.has(itemId(o))||game.purchases.size>=3||game.coins<o.price;
-  show(`<span class="kicker">WAVE ${game.wave} / 结算</span><h2>收工补给</h2><p>击杀 ${game.kills}　最高连杀 ${game.comboBest}<br>收入 ${game.earned} 金币　余额 ${game.coins} 金币<br>恢复 27% 生命 · 已购 ${game.purchases.size}/3 件</p>
+  show(`<span class="kicker">WAVE ${game.wave} / 结算</span><h2>收工补给</h2><p>击杀 ${game.kills}　最高连杀 ${game.comboBest}<br>收入 ${game.earned} 金币　余额 ${game.coins} 金币<br>恢复 27% 生命 · 已购 ${game.purchases.size}/3 件${game.breakthroughBank?` · 待领突破 ${game.breakthroughBank} 次`:""}</p>
     <div class="shop-tabs">${[["branch","专精"],["role","角色技能"],["shared","通用技能"],["field","装备"],["supply","补给"]].map(([id,name])=>
       `<button type="button" data-shop="${id}" class="${id===game.shopPage?"selected":""}">${name} ${game.stock[id].length}</button>`).join("")}</div>
     <div class="choices">${offers.length?offers.map((o,i)=>item(o.name,`${o.text}　¢${o.price}`,
@@ -1756,7 +1799,7 @@ function renderShop(){
     if(unavailable(offer))return;
     game.coins-=offer.price;offer.apply?.(p);
     if(offer.unique)p.gear.add(offer.unique);
-    game.purchases.add(itemId(offer));sound("buy");renderShop();
+    game.purchases.add(itemId(offer));sound("buy");offerDeferredBreakthrough(renderShop);
   };
   screen.querySelector("#next").onclick=()=>{
     if(game.wave!==6){game.wave++;beginWave();}
