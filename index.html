@@ -38,6 +38,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}#arena,.sc
 "use strict";
 const W=360,H=640,MAX_ENEMIES=120,MAX_BULLETS=400,TAU=Math.PI*2;
 const HIKE_DISTANCE=58;
+const CAT_RANGE=204,CAT_SPEED=350;
 const xpToNext=level=>level<10?60+(level-1)*10:195+(level-10)*38;
 const C={ink:"#1a1418",bg:"#141d19",tile:"#1d2a23",line:"#34493c",dim:"#8ca493",paper:"#eae7c8",lime:"#cbf36b",rose:"#ff6371",blue:"#58dce2",gold:"#ffb45b",purple:"#9b7bdd",deep:"#593e78",steel:"#4e6474",cream:"#dbaa82",rust:"#a94d51",green:"#548451"};
 const canvas=document.querySelector("#arena"),ctx=canvas.getContext("2d",{alpha:false}),screen=document.querySelector("#screen"),hud=document.querySelector("#hud");
@@ -64,7 +65,9 @@ const heroes=[
   {name:"张哥",kind:"安全套弹 / 女伴支援",hp:97,speed:148,attack:24,rate:1.58,crit:.09,pickup:91,color:C.blue,
     flavor:"张哥最爱和女人上床。约会归约会，安全套他自带。",branches:["多带几枚","弹回再打","散场爆泡"]},
   {name:"tom",kind:"冰杯水线 / 徒步留潮",hp:98,speed:155,attack:25,rate:1.58,crit:.10,pickup:86,color:C.blue,
-    flavor:`从中山潮到下北泽，一天徒步 ${HIKE_DISTANCE} 公里。实走每 ${HIKE_DISTANCE}px 留一滩水，杂兵湿透就风湿犯了。`,branches:["侧喷","穿流","水花"]}
+    flavor:`从中山潮到下北泽，一天徒步 ${HIKE_DISTANCE} 公里。实走每 ${HIKE_DISTANCE}px 留一滩水，杂兵湿透就风湿犯了。`,branches:["侧喷","穿流","水花"]},
+  {name:"女神",kind:"猫咪扑击 / 猫爪报点",hp:116,speed:143,attack:26,rate:1.55,crit:.09,pickup:88,color:C.gold,
+    flavor:"170cm、170斤的福建男生，搬到上海后成了祖安爱猫大使。爱吃日料，也爱打 CS:GO。",branches:["猫队","接力","包夹"]}
 ];
 const ordinary=[
   {name:"冲锋兵",hp:37,speed:61,damage:15,r:11,color:C.rose},
@@ -121,6 +124,10 @@ const specialties=[
     [["一杯双吸管","每次发射 2 道水线"],["三股街潮","每次发射 3 道水线"],["潮流合刊","每次发射 4 道水线"]],
     [["通勤捷径","水线额外穿透 1 名敌人"],["中山穿街","水线额外穿透 2 名敌人"],["一线走到底","水线额外穿透 3 名敌人"]],
     [["鞋尖溅水","水线首次命中会溅湿附近 1 名杂兵"],["沿街甩水","水线首次命中会溅湿附近 2 名杂兵"],["踩水外拍","水线首次命中会溅湿附近 3 名杂兵"]]
+  ],[
+    [["猫多势众","每次出动 2 只小猫"],["三猫排位","每次出动 3 只小猫"],["猫舍满队","每次出动 4 只小猫"]],
+    [["换点追猫","一只小猫命中后最多换一个目标接着扑"],["两点连跳","一只小猫最多接力 2 次"],["全场猫步","一只小猫最多接力 3 次"]],
+    [["左猫包抄","命中后招来 1 只小猫扑向附近其他杂兵"],["双边夹击","命中后招来最多 2 只小猫各扑一个邻敌"],["满编回防","命中后招来最多 3 只小猫各扑一个邻敌"]]
   ]
 ];
 const trainingNames=[
@@ -131,7 +138,8 @@ const trainingNames=[
   ["机翼切削","提前放飞","防护飞行服","跑道急行","高压点火","塔台搜索"],
   ["磨锋","练拍","加厚内衬","轻快步","看准来路","整理行囊"],
   ["拉紧橡圈","拆包熟手","养足精神","赶下一场","找准落点","外套深袋"],
-  ["冰杯加压","双手换杯","风衣内衬","徒步提速","街拍对焦","西装侧袋"]
+  ["冰杯加压","双手换杯","风衣内衬","徒步提速","街拍对焦","西装侧袋"],
+  ["剪爪有方","出猫更快","厚实抱猫","跑图快步","准星拉满","大使口袋"]
 ];
 const sidearms=[
   [["回帖", "直线打出贯穿文字。", "打出去的文字折返，再穿一次。"],
@@ -149,7 +157,9 @@ const sidearms=[
   [["阿岚·床头备用","阿岚在前方放下一枚充气安全套。敌人踩中时爆开，把近敌推走。","气囊爆开后留下短暂的橡胶圈，绊慢附近杂兵。"],
     ["小乔·安全措施","小乔撑开随行护膜，挡住一发普通敌弹。","护膜可挡两发，并把挡下的弹反射回去。"]],
   [["下北泽回潮","推出一道宽浪，穿过敌人并叠加潮湿。","宽浪沿原路折返，可再次命中。"],
-    ["风湿预警","周期性引爆附近一名湿透的杂兵身上的水分，击退周围杂兵。","冲击会把附近的其他杂兵也直接溅湿。"]]
+    ["风湿预警","周期性引爆附近一名湿透的杂兵身上的水分，击退周围杂兵。","冲击会把附近的其他杂兵也直接溅湿。"]],
+  [["居酒屋开罐","在前方放三文鱼罐头，吸引杂兵。随后从罐头处窜出一只小猫。","从罐头处窜出两只小猫，优先扑不同敌人。"],
+    ["猫爪报点","派小猫标记一个敌人。其他小猫打中标记目标时伤害提高。","侦察猫还会标记附近最多两名杂兵。"]]
 ];
 const links=[
   [["回帖爆楼","折返文字撞上被点名的敌人，会提前引爆标记。"],
@@ -167,7 +177,9 @@ const links=[
   [["双重保护","小乔每次挡弹，都会引爆附近已布好的一个气囊。"],
     ["约会后半场","阿岚的气囊爆开时，沿着小乔护送的方向打出三枚安全套弹。"]],
   [["踩出浪来","宽浪经过徒步留下的水洼时，会卷起水柱。"],
-    ["湿冷过街","宽浪打中湿透的杂兵时，可提前触发风湿预警。"]]
+    ["湿冷过街","宽浪打中湿透的杂兵时，可提前触发风湿预警。"]],
+  [["有罐就转点","普通猫扑中已标记敌人时，立即打开附近一个三文鱼罐头。"],
+    ["三文鱼探点","从三文鱼罐头窜出的小猫也会标记命中的敌人。"]]
 ];
 const devices=[
   {name:"磁力吊钩",color:C.blue,x:91,y:252},
@@ -444,7 +456,26 @@ const heroArt=[sprite(g=>{
   box(g,C.cream,3,24,3,2);box(g,C.cream,27,22,3,3);
   box(g,C.blue,27,18,5,4);box(g,C.paper,31,16,1,4);box(g,C.paper,28,18,3,1);
   box(g,C.paper,9,29,5,2);box(g,C.paper,18,29,5,2);
+}),sprite(g=>{
+  poly(g,C.ink,[[5,10],[6,5],[10,2],[13,3],[17,1],[21,3],[25,3],[27,8],[26,13],[24,16],[28,19],[30,25],[27,28],[24,32],[17,32],[16,29],[15,32],[8,32],[7,28],[3,26],[3,21],[8,17],[7,14]]);
+  poly(g,C.cream,[[8,9],[13,6],[20,6],[24,9],[24,13],[21,16],[12,16],[8,13]]);
+  poly(g,C.steel,[[6,9],[8,5],[11,4],[13,5],[17,3],[21,4],[24,5],[26,8],[24,11],[20,8],[17,11],[16,8],[12,11],[11,9],[8,12]]);
+  box(g,C.paper,10,5,6,2);box(g,C.paper,18,4,5,2);
+  box(g,C.ink,12,12,2,1);box(g,C.ink,20,11,2,1);box(g,C.rust,16,14,3,1);
+  poly(g,C.green,[[7,20],[11,17],[21,17],[26,20],[27,25],[24,28],[8,28],[5,25]]);
+  box(g,C.lime,6,20,4,5);box(g,C.dim,22,19,4,6);
+  poly(g,C.ink,[[10,17],[13,18],[16,16],[20,18],[23,17],[24,22],[22,26],[11,26],[9,23]]);
+  poly(g,C.gold,[[11,19],[14,20],[16,18],[20,20],[22,19],[22,23],[19,25],[12,24]]);
+  box(g,C.ink,13,21,2,1);box(g,C.ink,19,21,2,1);box(g,C.paper,16,22,2,2);
+  box(g,C.cream,8,23,5,2);box(g,C.cream,20,24,5,2);
+  box(g,C.steel,9,28,5,3);box(g,C.steel,18,28,5,3);
 })];
+const pounceArt=[C.gold,C.steel,C.cream,C.dim].map(tint=>sprite(g=>{
+  poly(g,C.ink,[[0,18],[3,13],[8,15],[12,16],[15,11],[17,4],[22,9],[25,8],[28,4],[30,13],[32,20],[28,25],[22,27],[8,27],[6,25],[0,25]]);
+  poly(g,tint,[[2,19],[4,16],[9,18],[15,18],[17,12],[18,8],[22,12],[26,11],[28,8],[29,15],[30,20],[26,24],[9,25],[8,22],[2,23]]);
+  box(g,C.ink,19,17,2,2);box(g,C.ink,26,17,2,2);
+  box(g,C.paper,21,21,5,2);box(g,tint,8,25,5,3);box(g,tint,25,24,5,3);
+}));
 const datePartners=[sprite(g=>{
   poly(g,C.ink,[[8,13],[9,5],[16,2],[22,4],[25,11],[23,18],[26,24],[24,29],[9,29],[6,24],[9,17]]);
   box(g,C.rust,10,7,13,9);box(g,C.cream,12,9,9,7);box(g,C.ink,14,11,2,1);box(g,C.ink,19,11,2,1);
@@ -697,12 +728,30 @@ function fire(p,e){
       shoot(p,bearing,335,p.attack*(crit?1.75:1)/Math.pow(count,.48),
         {type:"waterline",crit,life:.60,r:5,pierce:p.branch===1?master:0,splash:p.branch===2?master:0});
     }
+  }else if(game.hero===8){
+    if(distance(p,e)>CAT_RANGE)return false;
+    const count=1+(p.branch===0?master:0);
+    const targets=count>1?[e,...catTargets(p,CAT_RANGE,[e.id])]:[e];
+    for(let i=0;i<count;i++){
+      const crit=Math.random()<p.crit;
+      pounceCat(p,targets[i]||e,p.attack*(crit?1.75:1)/Math.pow(count,.62),{
+        crit,coat:i,rebound:p.branch===1?master:0,flank:p.branch===2?master:0
+      });
+    }
   }
   sound("shot");return true;
 }
 function shoot(p,angle,speed,damage,extra={}){
   return addBullet({x:p.x,y:p.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1.45,r:5,
     damage,type:"word",pierce:0,hit:[],...extra});
+}
+function catTargets(at,range,excluded=[]){
+  return game.enemies.filter(e=>e.hp>0&&!excluded.includes(e.id)&&distance(at,e)<range)
+    .sort((a,b)=>distance(at,a)-distance(at,b));
+}
+function pounceCat(at,target,damage,extra={}){
+  const angle=Math.atan2(target.y-at.y,target.x-at.x);
+  shoot(at,angle,CAT_SPEED,damage,{type:"pounce",r:7,life:.61,target,total:.61,...extra});
 }
 function flyPlane(at,angle,damage,width=10,turns=0,wingman=false){
   shoot(at,angle,355,damage,{type:"plane",r:width,life:.66,pierce:(wingman?1:3)+(width-10)*.2,turns,wingman});
@@ -975,6 +1024,17 @@ function releaseTools(p,dt){
         if(!soaked){p.toolTimers[i]=.25;continue;}
         p.toolTimers[i]=4.8;wetBurst(soaked,p.attack*1.10,rank===2);
       }
+    }else if(game.hero===8){
+      if(i===0){
+        const gap=Math.min(80,distance(p,target)*.55);
+        const at={x:p.x+Math.cos(bearing)*gap,y:p.y+Math.sin(bearing)*gap};
+        zone("salmonTin",at,57,1.05,p.attack*.88);
+        game.zones.at(-1).cats=rank;
+        p.toolTimers[i]=4.5;
+      }else{
+        pounceCat(p,target,p.attack*.53,{coat:2,spot:rank});
+        p.toolTimers[i]=3.4;
+      }
     }else if(i===0){
       zone(rank===2?"crust":"spill",target,44,2.3,p.attack*.18);
       addEffect({type:"shock",x:target.x,y:target.y,r:44,t:.27,max:.27,color:C.gold});
@@ -1040,6 +1100,19 @@ function advanceFeedback(dt){
     if(z.type==="hikePuddle"&&z.step<=0&&z.t>0){
       z.step=.48;
       for(const e of game.enemies)if(distance(z,e)<z.r+e.r*.35)drench(e);
+    }
+    if(z.type==="salmonTin"){
+      if(z.t<=0){
+        const targets=catTargets(z,145);
+        if(targets.length)for(let i=0;i<z.cats;i++){
+          pounceCat(z,targets[i]||targets[0],z.power,{coat:i+1,spot:game.player.link===1?1:0,fromTin:true});
+        }
+        burst(z.x,z.y,C.gold,7);
+      }else for(const e of game.enemies){
+        const gap=distance(z,e);
+        if(e.bossId>=0||e.hp<=0||gap>z.r||gap<11)continue;
+        e.x+=(z.x-e.x)*dt*22/gap;e.y+=(z.y-e.y)*dt*22/gap;
+      }
     }
     if(z.type==="gift"&&(z.t<=0||(game.elapsed>=z.armAt&&game.enemies.some(e=>e.hp>0&&distance(e,z)<e.r+15)))){
       blastGift(z);game.zones.splice(i,1);continue;
@@ -1413,7 +1486,12 @@ function updateHazards(p,dt){
 }
 function bulletAction(dt,p,icons){
   for(let i=game.bullets.length-1;i>=0;i--){
-    const b=game.bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+    const b=game.bullets[i];
+    if(b.type==="pounce"&&b.target.hp>0){
+      const direction=normalized(b.target.x-b.x,b.target.y-b.y);
+      b.vx=direction.x*CAT_SPEED;b.vy=direction.y*CAT_SPEED;
+    }
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
     if(b.type==="plane"&&b.turns>0&&(b.life<=0||b.x<5||b.x>W-5||b.y<69||b.y>H-7)){
       b.turns--;b.life=.53;b.vx*=-1;b.vy*=-1;b.hit.length=0;
       b.x=clamp(b.x,5,W-5);b.y=clamp(b.y,69,H-7);
@@ -1464,7 +1542,25 @@ function bulletAction(dt,p,icons){
     }
     for(const e of game.enemies){
       if(e.hp<=0||Math.abs(e.x-b.x)>e.r+b.r||Math.abs(e.y-b.y)>e.r+b.r||distance(e,b)>e.r+b.r||b.hit.includes(e.id))continue;
-      strike(e,b.damage,b.x-b.vx*.15,b.y-b.vy*.15,(b.push||0)+(b.crit&&p.gear.has("goggles")?75:0));
+      const spotted=b.type==="pounce"&&e.catMarkUntil>game.elapsed;
+      strike(e,b.damage*(spotted?1.30:1),b.x-b.vx*.15,b.y-b.vy*.15,(b.push||0)+(b.crit&&p.gear.has("goggles")?75:0));
+      if(b.type==="pounce"){
+        chip(e.x,e.y,-b.vx*.16,-55,C.gold,.18,3);
+        if(b.spot){
+          e.catMarkUntil=game.elapsed+3.4;
+          if(b.spot===2)for(const other of catTargets(e,70,[e.id]).filter(foe=>foe.bossId<0).slice(0,2))other.catMarkUntil=e.catMarkUntil;
+        }
+        if(spotted&&p.link===0&&!b.fromTin){
+          const tin=game.zones.find(z=>z.type==="salmonTin"&&distance(e,z)<100);
+          if(tin)tin.t=0;
+        }
+        if(b.rebound||b.flank){
+          const seen=[...b.hit,e.id];
+          const targets=catTargets(e,79,seen);
+          if(b.rebound&&targets.length)pounceCat(e,targets[0],b.damage*.72,{hit:seen,coat:b.coat,rebound:b.rebound-1});
+          for(const [i,target] of targets.slice(0,b.flank||0).entries())pounceCat(e,target,b.damage*.44,{hit:seen,coat:i+1});
+        }
+      }
       if(b.type==="ribbon"){
         if(e.bossId<0)e.rootUntil=game.elapsed+.66;
         if(b.bloom){
@@ -1633,7 +1729,7 @@ function loot(dt){
   }
 }
 function milestoneOffers(p){
-  const coreBranches=[[0,1],[2],[0],[2],[0,2],[1,2],[0,1,2],[0,1,2]][game.hero];
+  const coreBranches=[[0,1],[2],[0],[2],[0,2],[1,2],[0,1,2],[0,1,2],[0,1,2]][game.hero];
   const branches=coreBranches.filter(i=>p.branch<0||p.branch===i);
   const offers=[];
   const numericOnly=p.branchLevel>0&&(game.hero===3||(game.hero===6&&p.branch===2));
@@ -1926,6 +2022,11 @@ function drawEnemy(e){
     box(ctx,C.blue,x+size*.29,y-size*.45,3,5);
     if(e.wet===2)box(ctx,C.paper,x+size*.29+4,y-size*.45+3,2,4);
   }
+  if(e.catMarkUntil>game.elapsed){
+    box(ctx,C.ink,x-8,y-size*.55-7,16,10);
+    for(const offset of [-5,0,5])box(ctx,C.gold,x+offset-1,y-size*.55-5,3,2);
+    box(ctx,C.gold,x-4,y-size*.55-1,8,4);
+  }
   if(e.locked){
     ctx.save();ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.globalAlpha=.77;ctx.beginPath();ctx.arc(x,y,size*.46,0,TAU);ctx.stroke();ctx.restore();
   }
@@ -1971,6 +2072,13 @@ function drawBullets(hostile=false){
       box(ctx,C.blue,b.x-5,b.y-5,10,10);box(ctx,C.paper,b.x-2,b.y-2,4,4);
     }else if(b.type==="plane"){
       drawPlane(b);
+    }else if(b.type==="pounce"){
+      const hop=Math.abs(Math.sin((b.total-b.life)*14))*10;
+      disk(ctx,C.ink,b.x,b.y+4,9);
+      ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y-hop));
+      if(b.vx<0)ctx.scale(-1,1);
+      ctx.drawImage(pounceArt[(b.coat||0)%pounceArt.length],-15,-16,30,30);
+      ctx.restore();
     }else if(b.type==="waterline"||b.type==="streetwave"){
       const wide=b.type==="streetwave";
       line(ctx,C.steel,b.x-b.vx*.072,b.y-b.vy*.072,b.x,b.y,wide?19:7);
@@ -2055,6 +2163,11 @@ function drawZones(){
       box(ctx,C.ink,z.x-9,z.y-6,18,11);
       box(ctx,tint,z.x-7,z.y-5,14,7);
       box(ctx,C.paper,z.x-1,z.y-5,2,7);
+    }else if(z.type==="salmonTin"){
+      ctx.save();ctx.globalAlpha=.20;disk(ctx,C.gold,z.x,z.y,z.r);ctx.restore();
+      box(ctx,C.ink,z.x-11,z.y-7,22,14);box(ctx,C.steel,z.x-9,z.y-5,18,10);
+      box(ctx,C.rose,z.x-7,z.y-3,14,6);box(ctx,C.paper,z.x-4,z.y-1,8,2);
+      box(ctx,C.gold,z.x-9,z.y+7,18*clamp(1-z.t/1.05,0,1),2);
     }else if(z.type==="hikePuddle"){
       ctx.save();ctx.globalAlpha=Math.min(z.t*3,.75);
       poly(ctx,C.steel,[[z.x-21,z.y+2],[z.x-14,z.y-6],[z.x+5,z.y-10],[z.x+20,z.y-3],[z.x+17,z.y+7],[z.x-9,z.y+10]]);
