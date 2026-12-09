@@ -78,6 +78,12 @@ const bosses=[
   {name:"红眼监工",move:"激光扫射",hp:270,speed:19,damage:16,color:C.gold},
   {name:"双相幽影",move:"分裂夹击",hp:245,speed:23,damage:15,color:C.purple}
 ];
+const bossTiers=[
+  {scale:1.6,health:1.35,attack:1.25,mortar:27},
+  {scale:2.6,health:1.45,attack:1.30,mortar:35},
+  {scale:4,health:1.55,attack:1.32,mortar:43}
+];
+const BOSS_REINFORCEMENT_LIMIT=8;
 const specialties=[
   [
     [["加急提词","单次文字弹增至 4 发"],["连夜加更","单次文字弹增至 5 发"],["伴书山连播","单次文字弹增至 6 发"]],
@@ -1218,15 +1224,20 @@ function bossAction(e,p,gap,dir,bearing,dt){
   }else if(e.bossId===2){
     if(e.state==="signal"){
       if(e.aiWait<=0){
-        const count=e.phase===2?5:3;
+        const active=game.enemies.filter(foe=>foe.summoned&&foe.hp>0).length;
+        const count=Math.min(e.phase===2?5:3,Math.max(0,BOSS_REINFORCEMENT_LIMIT-active));
         for(let i=0;i<count;i++){
           const angle=e.age+i*TAU/count;
-          enemy((i+game.wave)%6,clamp(e.x+Math.cos(angle)*61,12,W-12),clamp(e.y+Math.sin(angle)*61,89,H-20));
+          const reinforcement=enemy((i+game.wave)%6,clamp(e.x+Math.cos(angle)*61,12,W-12),clamp(e.y+Math.sin(angle)*61,89,H-20));
+          if(reinforcement){
+            reinforcement.summoned=true;
+            reinforcement.damage*=e.attackFactor;
+          }
         }
         e.state="seek";e.aiWait=2.2*tempo;bossMove(e);
       }
     }else{
-      if(gap>135)advance(e,dir.x,dir.y,e.speed,dt);
+      if(gap>96)advance(e,dir.x,dir.y,e.speed,dt);
       if(e.aiWait<=0){e.state="signal";e.aiWait=.78;bossNotice(e,"深夜调度 / 增援即将到场");}
     }
   }else if(e.bossId===3){
@@ -1256,7 +1267,9 @@ function bossAction(e,p,gap,dir,bearing,dt){
     }
   }
   e.x=clamp(e.x,17,W-17);e.y=clamp(e.y,86,H-23);
-  if(!(e.rammedUntil>game.elapsed)&&distance(e,p)<e.r+10)hurt(e.damage);
+  if(!(e.rammedUntil>game.elapsed)&&distance(e,p)<e.r+10){
+    hurt(e.state==="rush"?e.damage:e.contactDamage??e.damage);
+  }
 }
 function bossNotice(e,message){
   if(!game.bossPhase)return;
@@ -1313,8 +1326,9 @@ function updateHazards(p,dt){
     const streak=game.lastStrike&&distance(p,game.lastStrike)<27?Math.min(3,game.lastStrike.streak+1):0;
     game.lastStrike={x:p.x,y:p.y,streak};
     const warning=boss?1.18:1.08;
+    const damage=boss?bossTiers[game.wave/2-1].mortar:14+game.wave*2;
     game.hazards.push({x:p.x,y:p.y,r:(boss?(late?55:49):(late?46:41))+2*streak,t:warning,warning,
-      damage:(boss?15+game.wave*2:14+game.wave*2)+streak*7,unblockable:boss});
+      damage:damage+streak*7,unblockable:boss});
     if(boss){
       game.warningTimer=1.15;parts.warning.textContent="Boss 炮击 / 离开红圈";
     }else if(game.elapsed<11){
@@ -1429,7 +1443,11 @@ function sweepEnemies(){
     if(e.bossId===4&&!e.splitChild&&!e.fragmentsReleased){
       splitBoss(e);
     }else if(e.kind===3&&e.bossId<0){
-      for(const sign of [-1,1])enemy(6,e.x+sign*10,e.y+4);
+      const slots=e.summoned?BOSS_REINFORCEMENT_LIMIT-game.enemies.filter(foe=>foe.summoned&&foe.hp>0).length:2;
+      for(const sign of [-1,1].slice(0,clamp(slots,0,2))){
+        const child=enemy(6,e.x+sign*10,e.y+4);
+        if(child&&e.summoned)child.summoned=true;
+      }
     }
   }
 }
@@ -1671,7 +1689,7 @@ function tick(dt){
 }
 function beginBoss(){
   game.bossPhase=true;game.bossMortarLanded=false;game.warningTimer=2.25;
-  const index=game.wave/2-1,bossId=game.bossOrder[index],factor=[1.6,2.6,4][index],p=game.player;
+  const index=game.wave/2-1,bossId=game.bossOrder[index],tier=bossTiers[index],p=game.player;
   game.enemies.length=0;
   game.wrecks.length=0;
   game.zones.length=0;
@@ -1679,8 +1697,11 @@ function beginBoss(){
   game.hazardAt=game.elapsed+2.35;
   p.hp=Math.min(p.maxHP,p.hp+Math.ceil(p.maxHP*.18));
   const at=p.y>H/2?134:H-91;
-  const boss=enemy(0,p.x<W/2?W-86:86,at,bossId,factor);
-  Object.assign(boss,{locked:true,phase:1,moves:0,aiWait:.32});
+  const boss=enemy(0,p.x<W/2?W-86:86,at,bossId,tier.scale);
+  boss.maxHP*=tier.health;
+  boss.hp=boss.maxHP;
+  Object.assign(boss,{locked:true,phase:1,moves:0,aiWait:.32,contactDamage:boss.damage,attackFactor:tier.attack});
+  boss.damage*=tier.attack;
   parts.warning.textContent=`${bosses[bossId].name} / ${bosses[bossId].move}`;
   sound("boss");
 }
