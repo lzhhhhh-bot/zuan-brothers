@@ -60,9 +60,9 @@ const heroes=[
     flavor:"蓝羽和外卖箱，箱里装着土鸡蛋。",branches:["溅射范围","弹速","灼烧"]},
   {name:"特里",kind:"战机扫场 / 挠挠爆点",hp:88,speed:139,attack:22,rate:1.25,crit:.10,pickup:82,color:C.gold,
     flavor:"祖安独裁者、造战机的博士。见到美女腿上的蚊子包就想挠。",branches:["编队","扫射宽度","折返"]},
-  {name:"米骚瑞",kind:"双锋 / 风切",hp:105,speed:145,attack:26,rate:1.54,crit:.12,pickup:86,color:C.purple,
-    flavor:"来祖安游玩的老钱公子，衣着讲究，跟街坊照样聊得来。",branches:["扇面","纵深","节拍"]},
-  {name:"张哥",kind:"安全套弹 / 女伴支援",hp:97,speed:148,attack:24,rate:1.58,crit:.09,pickup:91,color:C.blue,
+  {name:"米骚瑞",kind:"双剑留影 / 回风点火",hp:116,speed:150,attack:31,rate:1.66,crit:.14,pickup:86,color:C.purple,
+    flavor:"来祖安游玩的老钱公子。第一剑留下残影，走开后第三剑从两处夹击。",branches:["交叉剑路","疾风","留影"]},
+  {name:"张哥",kind:"安全套弹 / 女伴支援",hp:111,speed:153,attack:29,rate:1.68,crit:.09,pickup:91,color:C.blue,
     flavor:"张哥最爱和女人上床。约会归约会，安全套他自带。",branches:["多带几枚","弹回再打","散场爆泡"]},
   {name:"tom",kind:"冰杯水线 / 徒步留潮",hp:98,speed:155,attack:25,rate:1.58,crit:.10,pickup:86,color:C.blue,
     flavor:`从中山潮到下北泽，一天徒步 ${HIKE_DISTANCE} 公里。实走每 ${HIKE_DISTANCE}px 留一滩水，杂兵湿透就风湿犯了。`,branches:["侧喷","穿流","水花"]},
@@ -113,9 +113,9 @@ const specialties=[
     [["跑道测绘","扫射判定半径增至 15px"],["扩展空域","扫射判定半径增至 20px"],["全区覆盖","扫射判定半径增至 25px"]],
     [["掉头签批","战机多折返 1 次"],["返场试飞","战机多折返 2 次"],["无限复核","战机多折返 3 次"]]
   ],[
-    [["开襟礼","横斩扇面增至 94°"],["并肩酒会","横斩扇面增至 110°"],["满席开场","横斩扇面增至 126°"]],
-    [["长廊行剑","风切多穿透 1 名敌人"],["穿堂风","风切多穿透 2 名敌人"],["一线贯街","风切多穿透 3 名敌人"]],
-    [["合拍","双锋改成交替横斩和风切"],["加拍","风切同时放出一条斜向副锋"],["双重奏","风切两侧各放出一条斜向副锋"]]
+    [["开襟礼","第一剑和第二剑会补一刀侧斩"],["并肩酒会","补刀扩大，横扫主剑方向的另一侧"],["满席开场","侧斩同时划出一道短风刃"]],
+    [["长廊行剑","第三剑的风切额外穿透 2 名敌人"],["穿堂风","第三剑多打出一股斜向风切"],["一线贯街","第三剑向两侧各打出一股斜向风切"]],
+    [["分席","残影与本体拉开 24px 就能夹击"],["错身回席","残影跟出一枚侧向风切"],["两处来客","残影向两侧各发一枚副刃"]]
   ],[
     [["备一对","每次打出 2 枚安全套弹"],["多备一枚","每次打出 3 枚安全套弹"],["口袋装满","每次打出 4 枚安全套弹"]],
     [["弹性十足","命中后最多弹向另一名敌人 1 次"],["回头再约","一枚安全套弹最多反弹 2 次"],["满街回弹","一枚安全套弹最多反弹 3 次"]],
@@ -152,8 +152,8 @@ const sidearms=[
     ["双黄蛋", "一次抛两颗蛋，分别落向目标两侧。", "每颗蛋裂出两片碎壳，向侧方继续弹跳。"]],
   [["独裁通告","划一道临时跑道，命令附近的杂兵挤到线上。","跑道结束时清除沿线敌弹。"],
     ["挠挠蚊子包","自动给附近敌人挠出红印。红印短暂蓄积后爆开，伤及周围。","爆开的红印会传给另外两个敌人，各自再炸一次。"]],
-  [["蓝绸束光","束光穿过敌人，短暂缚住普通敌人。","束光首次命中时，向左右各迸出一束散光。"],
-    ["街角礼匣","在附近放下礼匣，敌人靠近会引爆并喷出一扇近距散弹。","礼匣爆开后，再朝另一侧喷出散弹。"]],
+  [["回风屏","附近有来弹时，立起一道面向来弹的风屏，最多截下 3 发飞弹。","最多截下 5 发。截下一发后，风屏向外挥出一枚反击风刃。"],
+    ["银扣火药桶","摆下一只火药桶。风刃经过可提前引爆，向前喷出一扇散弹。","沿剑路布下两只桶，一只爆开就会引燃另一只。"]],
   [["阿岚·床头备用","阿岚在前方放下一枚充气安全套。敌人踩中时爆开，把近敌推走。","气囊爆开后留下短暂的橡胶圈，绊慢附近杂兵。"],
     ["小乔·安全措施","小乔撑开随行护膜，挡住一发普通敌弹。","护膜可挡两发，并把挡下的弹反射回去。"]],
   [["下北泽回潮","推出一道宽浪，穿过敌人并叠加潮湿。","宽浪沿原路折返，可再次命中。"],
@@ -172,8 +172,8 @@ const links=[
     ["碎壳转单","碎壳打中敌人就接着往旁边的敌人送一颗小蛋。"]],
   [["准许提前起爆","战机扫过红印时立刻引爆，并在红印两侧放飞僚机。"],
     ["全城挠令","独裁通告会在跑道队列里留下红印，逼敌群挤在一起连炸。"]],
-  [["灯开即响","束光扫过礼匣时提前引爆，有机会在敌人贴身前打出散射。"],
-    ["压轴回礼","礼匣爆开会向正对的敌人送出一束长风切，贯穿整列。"]],
+  [["借风点火","风屏挡下飞弹时，提前引爆附近一只火药桶。"],
+    ["白昼穿廊","火药桶爆炸给敌人留下亮印，第三剑命中亮印会打出一道贯穿束光。"]],
   [["双重保护","小乔每次挡弹，都会引爆附近已布好的一个气囊。"],
     ["约会后半场","阿岚的气囊爆开时，沿着小乔护送的方向打出三枚安全套弹。"]],
   [["踩出浪来","宽浪经过徒步留下的水洼时，会卷起水柱。"],
@@ -489,6 +489,13 @@ const datePartners=[sprite(g=>{
 })];
 function drawHero(p){
   if(p.ride){drawRide(p);return;}
+  if(game.hero===5&&p.swordEcho&&distance(p,p.swordEcho)>10){
+    const {x,y}=p.swordEcho;
+    ctx.save();ctx.globalAlpha=.43;
+    ctx.drawImage(heroArt[5],Math.round(x-24),Math.round(y-25),48,48);
+    ctx.strokeStyle=C.purple;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x,y+15,15,6,0,0,TAU);ctx.stroke();ctx.restore();
+  }
   const bob=game.hero===7?Math.round(Math.sin(p.hikeStep/HIKE_DISTANCE*TAU)*p.momentum*1.8):
     Math.hypot(input.x,input.y)>.05?Math.round(Math.sin(game.elapsed*23)):0;
   disk(ctx,C.ink,p.x,p.y+15,13);
@@ -547,7 +554,7 @@ function start(index,endless=false){
   game.player={x:180,y:320,hp:h.hp,maxHP:h.hp,speed:h.speed,attack:h.attack,rate:h.rate,crit:h.crit,pickup:h.pickup,
     face:{x:0,y:-1},invul:0,fire:0,branch:-1,branchLevel:0,tools:[0,0],toolTimers:[0,0],charge:0,link:-1,linkReady:0,ride:null,
     armor:0,gear:new Set(),insulateAt:0,extraDevice:false,medkit:false,medicine:false,momentum:0,
-    statRanks:upgrades.map(()=>0),shared:sharedSkills.map(()=>0),travel:0,droneAt:0,winchAt:0,winchUntil:0,smokeAt:0,salvage:0,reserveHeal:0,swordBeat:0,hikeStep:0};
+    statRanks:upgrades.map(()=>0),shared:sharedSkills.map(()=>0),travel:0,droneAt:0,winchAt:0,winchUntil:0,smokeAt:0,salvage:0,swordBeat:0,swordEcho:null,hikeStep:0};
   if(endless){
     game.wave=7;game.level=8;game.coins=30;game.nextXP=xpToNext(game.level);
     Object.assign(game.player,{maxHP:h.hp+24,hp:h.hp+24,attack:h.attack*1.36,rate:h.rate*1.18,speed:h.speed*1.08});
@@ -567,7 +574,8 @@ function beginWave(){
   game.devices=devices.flatMap((device,id)=>!p.extraDevice&&id===(game.wave+1)%3?[]:[{...device,id,charge:0,state:"ready",t:0}]);
   bakeArena(game.wave);
   Object.assign(p,{x:180,y:320,fire:0,invul:0,toolTimers:[0,.7],charge:0,linkReady:0,ride:null,
-    extraDevice:false,medicine:p.medkit,medkit:false,insulateAt:0,momentum:0,travel:0,droneAt:2,winchAt:3,winchUntil:0,smokeAt:0,hikeStep:0});
+    extraDevice:false,medicine:p.medkit,medkit:false,insulateAt:0,momentum:0,travel:0,droneAt:2,winchAt:3,winchUntil:0,smokeAt:0,
+    hikeStep:0,swordBeat:0,swordEcho:null});
   setMode("play");updateHUD();
 }
 function clearControls(){
@@ -692,26 +700,8 @@ function fire(p,e){
       flyPlane(at,angle,damage*(count===1?1:.74),width,turns);
     }
   }else if(game.hero===5){
-    const cadence=p.branch===2&&master>0?2:3,beat=p.swordBeat%cadence;
-    const wind=beat===cadence-1,gap=distance(p,e);
-    if(gap>(wind?200:110))return false;
-    p.swordBeat=beat+1;
-    const power=p.attack*(Math.random()<p.crit?1.75:1);
-    if(wind){
-      shoot(p,angle,380,power,{type:"swordwind",life:.54,pierce:1+(p.branch===1?master:0),push:25});
-      if(p.branch===2&&master>=2){
-        const sides=master===3?[-1,1]:[Math.sign(p.face.x)||1];
-        for(const side of sides)shoot(p,angle+side*.23,344,power*.40,{type:"swordwind",life:.42});
-      }
-    }else{
-      const half=(39+(p.branch===0?master*8:0))*Math.PI/180;
-      for(const foe of game.enemies){
-        if(foe.hp<=0||distance(p,foe)>108+foe.r)continue;
-        const bearing=Math.atan2(foe.y-p.y,foe.x-p.x)-angle;
-        if(Math.abs(Math.atan2(Math.sin(bearing),Math.cos(bearing)))<=half)strike(foe,power,p.x,p.y,47);
-      }
-      addEffect({type:"slash",x:p.x,y:p.y,angle,half,r:108,t:.24,max:.24,color:beat===0?C.purple:C.blue});
-    }
+    if(distance(p,e)>213)return false;
+    duelistAttack(p,e,angle);
   }else if(game.hero===6){
     if(distance(p,e)>178)return false;
     const count=1+(p.branch===0?master:0),crit=Math.random()<p.crit;
@@ -744,6 +734,48 @@ function fire(p,e){
 function shoot(p,angle,speed,damage,extra={}){
   return addBullet({x:p.x,y:p.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1.45,r:5,
     damage,type:"word",pierce:0,hit:[],...extra});
+}
+function swordWind(at,angle,power,extra={}){
+  shoot(at,angle,380,power,{type:"swordwind",life:.60,pierce:1,push:25,...extra});
+}
+function swordArc(p,angle,half,power,reach,color){
+  for(const foe of game.enemies){
+    if(foe.hp<=0||distance(p,foe)>reach+foe.r)continue;
+    const bearing=Math.atan2(foe.y-p.y,foe.x-p.x)-angle;
+    if(Math.abs(Math.atan2(Math.sin(bearing),Math.cos(bearing)))<=half)strike(foe,power,p.x,p.y,39);
+  }
+  addEffect({type:"slash",x:p.x,y:p.y,angle,half,r:reach,t:.24,max:.24,color});
+}
+function duelistAttack(p,e,angle){
+  const beat=p.swordBeat,rank=p.branchLevel;
+  const power=p.attack*(Math.random()<p.crit?1.75:1);
+  p.swordBeat=(beat+1)%3;
+  if(beat===0)p.swordEcho={x:p.x,y:p.y};
+  if(beat<2){
+    const side=beat===0?1:-1;
+    if(distance(p,e)<=122)swordArc(p,angle+side*.16,.76,power,113,side>0?C.purple:C.blue);
+    else swordWind(p,angle,power*.72,{pierce:0});
+    if(p.branch===0&&rank){
+      swordArc(p,angle-side*(rank>=2?.62:.38),rank>=2?.77:.50,power*.38,94,C.blue);
+      if(rank===3)swordWind(p,angle-side*.34,power*.46,{life:.36});
+    }
+    return;
+  }
+  const windRank=p.branch===1?rank:0,echoRank=p.branch===2?rank:0;
+  swordWind(p,angle,power*1.37,{pierce:1+(windRank>0?2:0),finisher:true});
+  for(const side of windRank>=3?[-1,1]:windRank===2?[1]:[]){
+    swordWind(p,angle+side*.24,power*.55,{finisher:true});
+  }
+  const echo=p.swordEcho;
+  if(echo&&distance(p,echo)>=(echoRank?24:46)){
+    const bearing=Math.atan2(e.y-echo.y,e.x-echo.x);
+    swordWind(echo,bearing,power*.90,{life:.83,finisher:true});
+    for(const side of echoRank>=3?[-1,1]:echoRank===2?[1]:[]){
+      swordWind(echo,bearing+side*.22,power*.46,{life:.76,finisher:true});
+    }
+    addEffect({type:"echoCut",x:echo.x,y:echo.y,toX:p.x,toY:p.y,t:.36,max:.36,color:C.purple});
+  }
+  p.swordEcho=null;
 }
 function catTargets(at,range,excluded=[]){
   return game.enemies.filter(e=>e.hp>0&&!excluded.includes(e.id)&&distance(at,e)<range)
@@ -996,12 +1028,24 @@ function releaseTools(p,dt){
       else if(distance(p,target)<122)itch(target,p.attack*1.52,rank===2);
       else{p.toolTimers[i]=.1;continue;}
     }else if(game.hero===5){
-      if(i===0)shoot(p,bearing,340,p.attack*.74,{type:"ribbon",life:.62,pierce:2,r:6,bloom:rank===2});
-      else{
-        const span=Math.min(86,distance(p,target)*.53);
-        const at={x:p.x+Math.cos(bearing)*span,y:p.y+Math.sin(bearing)*span};
-        zone("gift",at,38,3.2,p.attack*.85);
-        Object.assign(game.zones[game.zones.length-1],{angle:bearing,armAt:game.elapsed+.30,echo:rank===2});
+      if(i===0){
+        const incoming=game.bullets.find(b=>b.type==="hostile"&&distance(p,b)<142&&
+          (p.x-b.x)*b.vx+(p.y-b.y)*b.vy>0);
+        if(!incoming){p.toolTimers[i]=.14;continue;}
+        p.toolTimers[i]=5.7;
+        const angle=Math.atan2(incoming.y-p.y,incoming.x-p.x);
+        const nx=Math.cos(angle),ny=Math.sin(angle),gap=Math.min(32,distance(p,incoming)*.55);
+        zone("windScreen",{x:p.x+nx*gap,y:p.y+ny*gap},43,1.55,p.attack*.52);
+        Object.assign(game.zones.at(-1),{nx,ny,blocks:rank===2?5:3,counter:rank===2});
+      }else{
+        p.toolTimers[i]=4.6;
+        const pair={};
+        const span=clamp(distance(p,target)*.52,30,92);
+        for(const [index,gap] of (rank===2?[span,Math.min(span+49,140)]:[span]).entries()){
+          const at={x:clamp(p.x+Math.cos(bearing)*gap,17,W-17),y:clamp(p.y+Math.sin(bearing)*gap,83,H-27)};
+          zone("powderCask",at,46,2.30+index*.25,p.attack*(rank===2?.75:1));
+          Object.assign(game.zones.at(-1),{angle:bearing,pair});
+        }
       }
     }else if(game.hero===6){
       p.toolTimers[i]=i===0?5.2:7.4;
@@ -1065,13 +1109,17 @@ function wolfCounter(p,rank){
   else if(p.link===1)zone("halo",target,51,1.45,p.attack*.38);
   sound("shot");
 }
-function blastGift(z){
-  pulse(z,z.r,z.power,C.gold,65);
-  const directions=z.echo?[z.angle,z.angle+Math.PI]:[z.angle];
-  for(const angle of directions)for(let i=-2;i<=2;i++){
-    shoot(z,angle+i*.21,262,z.power*.40,{type:"pellet",life:.25,r:3});
+function blastCask(z){
+  const p=game.player;
+  if(p.link===1){
+    for(const e of game.enemies)if(e.hp>0&&distance(z,e)<=z.r+e.r)e.dayMarkUntil=game.elapsed+3.2;
   }
-  if(game.player.link===1)shoot(z,z.angle,395,z.power*.90,{type:"swordwind",life:.51,pierce:5});
+  pulse(z,z.r,z.power,C.gold,80);
+  burst(z.x,z.y,C.gold,12);
+  for(let i=-2;i<=2;i++)shoot(z,z.angle+i*.25,310,z.power*.34,{type:"pellet",life:.30,r:3});
+  for(const other of game.zones){
+    if(other!==z&&other.type==="powderCask"&&other.pair===z.pair)other.t=Math.min(other.t,.18);
+  }
 }
 function advanceFeedback(dt){
   for(let i=game.wrecks.length-1;i>=0;i--){
@@ -1114,9 +1162,6 @@ function advanceFeedback(dt){
         e.x+=(z.x-e.x)*dt*22/gap;e.y+=(z.y-e.y)*dt*22/gap;
       }
     }
-    if(z.type==="gift"&&(z.t<=0||(game.elapsed>=z.armAt&&game.enemies.some(e=>e.hp>0&&distance(e,z)<e.r+15)))){
-      blastGift(z);game.zones.splice(i,1);continue;
-    }
     if(z.type==="mine"&&game.elapsed>=z.armAt&&game.enemies.some(e=>e.hp>0&&!e.locked&&distance(e,z)<e.r+14)){
       pulse(z,z.r,z.power,C.gold,76);
       if(z.echo){z.type="mineEcho";z.t=.30;}else{game.zones.splice(i,1);continue;}
@@ -1132,6 +1177,7 @@ function advanceFeedback(dt){
       for(const e of game.enemies)if(e.bossId<0&&e.hp>0&&distance(z,e)<z.r)e.slowUntil=game.elapsed+.12;
     }
     if(z.t<=0){
+      if(z.type==="powderCask")blastCask(z);
       if(z.type==="aftershock")pulse(z,z.r,z.power,C.gold,100,47);
       if(z.type==="converge")pulse(z,z.r,z.power,C.purple,-130,42);
       if(z.type==="crust")pulse(z,z.r+15,z.power*3,C.gold,110);
@@ -1291,7 +1337,6 @@ function enemyAction(e,p,dt){
   e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=1/(1+dt*8);e.ky*=1/(1+dt*8);
   if(e.tow)towCollision(e,beforeX,beforeY);
   if(e.bossId>=0){bossAction(e,p,gap,dir,bearing,dt);return;}
-  if(e.rootUntil>game.elapsed)return;
   if(e.state==="rush")advance(e,e.fx,e.fy,e.speed*2.08,dt);
   else{
     if(e.kind===5){
@@ -1505,8 +1550,8 @@ function bulletAction(dt,p,icons){
       game.bullets.splice(i,1);continue;
     }
     if(b.type==="egg")continue;
-    if(b.type==="ribbon"&&p.link===0){
-      for(const z of game.zones)if(z.type==="gift"&&distance(b,z)<12)z.t=0;
+    if(b.type==="swordwind"){
+      for(const z of game.zones)if(z.type==="powderCask"&&distance(b,z)<16)z.t=0;
     }
     if(b.type==="streetwave"&&p.link===0){
       for(const z of game.zones)if(z.type==="hikePuddle"&&!z.lifted&&distance(b,z)<z.r+b.r){
@@ -1515,6 +1560,20 @@ function bulletAction(dt,p,icons){
       }
     }
     if(b.type==="hostile"){
+      const wall=game.zones.find(z=>z.type==="windScreen"&&z.blocks>0&&
+        Math.abs((b.x-z.x)*z.nx+(b.y-z.y)*z.ny)<14+b.r&&
+        Math.abs((b.x-z.x)*z.ny-(b.y-z.y)*z.nx)<z.r+b.r&&
+        b.vx*z.nx+b.vy*z.ny<0);
+      if(wall){
+        wall.blocks--;if(!wall.blocks)wall.t=0;
+        burst(b.x,b.y,C.blue,5);
+        if(wall.counter)swordWind(b,Math.atan2(wall.ny,wall.nx),wall.power,{life:.39});
+        if(p.link===0){
+          const cask=game.zones.find(z=>z.type==="powderCask"&&distance(z,wall)<136);
+          if(cask)cask.t=0;
+        }
+        game.bullets.splice(i,1);continue;
+      }
       const guard=!b.bossShot&&game.zones.find(z=>z.type==="dateGuard"&&z.blocks>0&&distance(z,b)<z.r+b.r);
       if(guard){
         guard.blocks--;if(!guard.blocks)guard.t=0;
@@ -1561,14 +1620,12 @@ function bulletAction(dt,p,icons){
           for(const [i,target] of targets.slice(0,b.flank||0).entries())pounceCat(e,target,b.damage*.44,{hit:seen,coat:i+1});
         }
       }
-      if(b.type==="ribbon"){
-        if(e.bossId<0)e.rootUntil=game.elapsed+.66;
-        if(b.bloom){
-          b.bloom=false;
-          const angle=Math.atan2(b.vy,b.vx);
-          for(const side of [-1,1])shoot(e,angle+side*Math.PI*.5,280,b.damage*.62,
-            {type:"swordwind",life:.27,pierce:1,hit:[e.id]});
-        }
+      if(b.type==="swordwind"&&b.finisher&&e.dayMarkUntil>game.elapsed){
+        e.dayMarkUntil=0;
+        const angle=Math.atan2(b.vy,b.vx);
+        shoot(e,angle,530,p.attack*1.12,{type:"dayBeam",life:.48,r:8,pierce:7});
+        addEffect({type:"dayFlash",x:e.x,y:e.y,toX:e.x+Math.cos(angle)*250,toY:e.y+Math.sin(angle)*250,
+          color:C.gold,t:.22,max:.22});
       }
       if(b.type==="wrap"){
         if(e.bossId<0){
@@ -2027,6 +2084,11 @@ function drawEnemy(e){
     for(const offset of [-5,0,5])box(ctx,C.gold,x+offset-1,y-size*.55-5,3,2);
     box(ctx,C.gold,x-4,y-size*.55-1,8,4);
   }
+  if(e.dayMarkUntil>game.elapsed){
+    const yMark=y-size*.5-2;
+    poly(ctx,C.gold,[[x,yMark-6],[x+6,yMark],[x,yMark+6],[x-6,yMark]]);
+    box(ctx,C.paper,x-1,yMark-1,3,3);
+  }
   if(e.locked){
     ctx.save();ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.globalAlpha=.77;ctx.beginPath();ctx.arc(x,y,size*.46,0,TAU);ctx.stroke();ctx.restore();
   }
@@ -2090,9 +2152,9 @@ function drawBullets(hostile=false){
       poly(ctx,C.paper,[[-4,-3],[2,-3],[5,-1],[5,1],[2,3],[-4,3]]);
       box(ctx,b.crit?C.gold:C.purple,-6,-4,3,8);
       box(ctx,C.blue,0,-2,3,1);ctx.restore();
-    }else if(b.type==="ribbon"||b.type==="swordwind"||b.type==="drone"){
-      const tint=b.type==="ribbon"?C.blue:b.type==="drone"?C.lime:C.purple;
-      line(ctx,tint,b.x-b.vx*.060,b.y-b.vy*.060,b.x,b.y,b.type==="ribbon"?6:4);
+    }else if(b.type==="swordwind"||b.type==="dayBeam"||b.type==="drone"){
+      const tint=b.type==="dayBeam"?C.gold:b.type==="drone"?C.lime:b.finisher?C.blue:C.purple;
+      line(ctx,tint,b.x-b.vx*.060,b.y-b.vy*.060,b.x,b.y,b.finisher||b.type==="dayBeam"?7:4);
       box(ctx,C.paper,b.x-2,b.y-2,4,4);
     }else if(b.type==="pellet"){
       box(ctx,C.gold,b.x-2,b.y-2,4,4);
@@ -2121,6 +2183,10 @@ function drawEffects(){
     }else if(e.type==="arc"){
       line(ctx,C.blue,e.x,e.y,e.toX,e.toY,5*ratio);
       line(ctx,C.paper,e.x,e.y,e.toX,e.toY,1.5);
+    }else if(e.type==="echoCut"||e.type==="dayFlash"){
+      ctx.save();ctx.globalAlpha=ratio*.8;
+      line(ctx,e.color,e.x,e.y,e.toX,e.toY,(e.type==="dayFlash"?17:8)*ratio);
+      line(ctx,C.paper,e.x,e.y,e.toX,e.toY,2);ctx.restore();
     }else if(e.type==="slash"){
       ctx.save();ctx.globalAlpha=ratio;ctx.strokeStyle=e.color;ctx.lineWidth=3+ratio*5;
       ctx.beginPath();ctx.arc(e.x,e.y,e.r*(.71+.25*(1-ratio)),e.angle-e.half,e.angle+e.half);ctx.stroke();
@@ -2158,10 +2224,20 @@ function drawZones(){
     }else if(z.type==="crust"||z.type==="spill"){
       ctx.save();ctx.globalAlpha=.22+Math.min(z.t,1)*.16;
       disk(ctx,C.gold,z.x,z.y,z.r);ctx.globalAlpha=.32;disk(ctx,C.cream,z.x+7,z.y-4,z.r*.69);ctx.restore();
-    }else if(z.type==="gift"||z.type==="mine"||z.type==="mineEcho"){
-      const tint=z.type==="gift"?C.purple:C.gold;
+    }else if(z.type==="windScreen"){
+      const dx=-z.ny*z.r,dy=z.nx*z.r;
+      ctx.save();ctx.globalAlpha=.42;
+      line(ctx,C.blue,z.x-dx,z.y-dy,z.x+dx,z.y+dy,13);
+      ctx.globalAlpha=.85;ctx.setLineDash([8,3]);
+      line(ctx,C.paper,z.x-dx,z.y-dy,z.x+dx,z.y+dy,2);ctx.restore();
+      for(let i=0;i<z.blocks;i++)box(ctx,C.blue,z.x-12+i*6,z.y-11,4,3);
+    }else if(z.type==="powderCask"){
+      box(ctx,C.ink,z.x-11,z.y-11,22,21);box(ctx,C.rust,z.x-8,z.y-9,16,17);
+      for(const band of [-7,4])box(ctx,C.steel,z.x-9,z.y+band,18,3);
+      box(ctx,C.gold,z.x-2,z.y-3,4,4);box(ctx,C.paper,z.x+7,z.y-13,3,3);
+    }else if(z.type==="mine"||z.type==="mineEcho"){
       box(ctx,C.ink,z.x-9,z.y-6,18,11);
-      box(ctx,tint,z.x-7,z.y-5,14,7);
+      box(ctx,C.gold,z.x-7,z.y-5,14,7);
       box(ctx,C.paper,z.x-1,z.y-5,2,7);
     }else if(z.type==="salmonTin"){
       ctx.save();ctx.globalAlpha=.20;disk(ctx,C.gold,z.x,z.y,z.r);ctx.restore();
